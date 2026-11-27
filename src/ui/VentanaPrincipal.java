@@ -251,11 +251,10 @@ public class VentanaPrincipal extends JFrame {
         jButton17 = new javax.swing.JButton();
         jButton18 = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
-        btnElegirColor = new javax.swing.JButton();
         ZonaLienzo = new javax.swing.JPanel();
         zonaGrosor = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenu1 = new javax.swing.JMenu();
         jMenuItem1 = new javax.swing.JMenuItem();
@@ -438,17 +437,6 @@ public class VentanaPrincipal extends JFrame {
         jLabel1.setPreferredSize(new java.awt.Dimension(50, 16));
         zonaColores.add(jLabel1);
 
-        btnElegirColor.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
-        btnElegirColor.setIcon(new javax.swing.ImageIcon(getClass().getResource("/ui/Imagenes/ruedadecolores.png"))); // NOI18N
-        btnElegirColor.setToolTipText("Editar Colores");
-        btnElegirColor.setFocusPainted(false);
-        btnElegirColor.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-        btnElegirColor.setIconTextGap(8);
-        btnElegirColor.setName(""); // NOI18N
-        btnElegirColor.setPreferredSize(new java.awt.Dimension(25, 25));
-        btnElegirColor.addActionListener(this::btnElegirColorActionPerformed);
-        zonaColores.add(btnElegirColor);
-
         panelDerecho.add(zonaColores, java.awt.BorderLayout.LINE_END);
 
         PanelCinta.add(panelDerecho, java.awt.BorderLayout.EAST);
@@ -462,8 +450,8 @@ public class VentanaPrincipal extends JFrame {
 
         getContentPane().add(ZonaLienzo, java.awt.BorderLayout.CENTER);
 
-        jLabel1.setText("jLabel2");
-        jPanel1.add(jLabel1);
+        jLabel2.setText("jLabel2");
+        jPanel1.add(jLabel2);
 
         getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_END);
 
@@ -512,19 +500,6 @@ public class VentanaPrincipal extends JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_formWindowClosing
 
-
-    private void btnElegirColorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnElegirColorActionPerformed
-         Color nuevoColor = JColorChooser.showDialog(
-        this,
-        "Selecciona un color",
-        colorActual
-    );
-
-    if (nuevoColor != null) {
-        cambiarColor(nuevoColor);
-  
-    }
-    }//GEN-LAST:event_btnElegirColorActionPerformed
 
     private void btnTrazoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTrazoActionPerformed
         // TODO add your handling code here:
@@ -593,7 +568,8 @@ public class VentanaPrincipal extends JFrame {
     private javax.swing.JPanel PanelCentral;
     private javax.swing.JPanel PanelCinta;
     private javax.swing.JPanel ZonaLienzo;
-    private javax.swing.JButton btnElegirColor;
+    private javax.swing.JMenuItem btnDeshacer1;
+    private javax.swing.JMenuItem btnRehacer1;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton10;
     private javax.swing.JButton jButton11;
@@ -612,19 +588,18 @@ public class VentanaPrincipal extends JFrame {
     private javax.swing.JButton jButton7;
     private javax.swing.JButton jButton8;
     private javax.swing.JButton jButton9;
-    private javax.swing.JMenuItem btnDeshacer1;
-    private javax.swing.JMenuItem btnRehacer1;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JMenu jMenu1;
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenu jMenu3;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JMenuItem jMenuItem1;
+    private javax.swing.JMenuItem jMenuItem2;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel panelBotones;
     private javax.swing.JPanel panelColorActual;
     private javax.swing.JPanel panelColorAnterior;
-    private javax.swing.JMenuItem jMenuItem2;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel panelDerecho;
     private javax.swing.JPanel zonaColores;
     private javax.swing.JPanel zonaEstadoColor;
