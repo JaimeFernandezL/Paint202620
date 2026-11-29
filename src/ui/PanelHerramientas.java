@@ -33,6 +33,12 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import java.awt.GridLayout;
 import herramientaborrador.Borrador;
+import java.util.ArrayList;
+import java.awt.Cursor;
+import java.awt.Point;
+import java.awt.Toolkit;
+import java.net.URL;
+import javax.swing.ImageIcon;
 
 /**
  * Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
@@ -53,6 +59,11 @@ public class PanelHerramientas extends JPanel {
     public final JButton btnLimpiar = new JButton(new IconoLimpiar());
     public final JButton btnDeshacer = new JButton(new IconoDeshacer(false));
     public final JButton btnRehacer = new JButton(new IconoDeshacer(true));
+
+    private ArrayList<figuras.Figura> figurasAntesDeBorrar = null;
+    private boolean hayUnLimpiadoParaRehacer = false;
+    private java.awt.image.BufferedImage imagenAntesDeBorrar = null;
+    private java.awt.image.BufferedImage imagenParaRehacer = null;
 
     // Grosor: slider VERTICAL, como en el Paint. Rango 1-50 (el mismo del Equipo 5).
     // NO va dentro de este panel: VentanaPrincipal lo pone en zonaGrosor
@@ -91,9 +102,13 @@ public class PanelHerramientas extends JPanel {
         filaIconos.add(btnDeshacer);   // deshacer / rehacer: mismos métodos que el menú Edición
         filaIconos.add(btnRehacer);
 
-        add(filaIconos, BorderLayout.CENTER);
-        add(new JLabel("Herramientas", SwingConstants.CENTER), BorderLayout.SOUTH);
+        for (javax.swing.AbstractButton b : new javax.swing.AbstractButton[]{
+            btnGuardar, btnDeshacer, btnRehacer, btnLimpiar, btnLapiz, btnBorrador}) {
+            resaltar(b);
+        }
 
+//        add(filaIconos, BorderLayout.CENTER);
+//        add(new JLabel("Herramientas", SwingConstants.CENTER), BorderLayout.SOUTH);
         armarPanelGrosor();
     }
 
@@ -108,6 +123,8 @@ public class PanelHerramientas extends JPanel {
     private void armarPanelGrosor() {
         sliderGrosor.setToolTipText("Grosor del trazo");
         sliderOpacidad.setToolTipText("Opacidad");
+        sliderGrosor.setPreferredSize(new Dimension(20, 400));
+        sliderOpacidad.setPreferredSize(new Dimension(20, 400));
         panelGrosor.setLayout(new GridLayout(1, 2, 4, 0));
         panelGrosor.setBorder(BorderFactory.createEmptyBorder(6, 4, 6, 4));
         panelGrosor.add(columnaSlider("Grosor", sliderGrosor, lblGrosor));
@@ -133,19 +150,70 @@ public class PanelHerramientas extends JPanel {
      */
     public void conectar(PanelDeDibujo lienzo) {
         // Lápiz = trazo libre
-        btnLapiz.addActionListener(e
-                -> lienzo.setTipoActual(PanelDeDibujo.TipoFigura.TRAZO));
+        // Cursor inicial: lápiz
+Cursor cursorLapiz = crearCursor(
+        "/cursores/lapiz32x32.png",
+        new Point(2, 29),
+        "Lapiz"
+);
+
+lienzo.setCursor(cursorLapiz);
+
+// Acción del botón lápiz
+btnLapiz.addActionListener(e -> {
+    lienzo.setTipoActual(PanelDeDibujo.TipoFigura.TRAZO);
+    activarCursorLapiz(lienzo);
+});
+
 
         // Guardar (servicio del Equipo 4)
         btnGuardar.addActionListener(e -> new ServicioGuardarImagen()
                 .guardarImagen(lienzo, SwingUtilities.getWindowAncestor(btnGuardar)));
 
         // Limpiar
-        btnLimpiar.addActionListener(e -> lienzo.Limpiar());
+        btnLimpiar.addActionListener(e -> {
+            // 1. Guardamos cómo estaba antes de limpiar
+            figurasAntesDeBorrar = lienzo.obtenerCopiaFiguras();
+            imagenAntesDeBorrar = lienzo.getImagenFondo(); // <--- Guardamos la imagen
+            // Al limpiar, la imagen desaparece. Guardamos "null" para saber que el estado final es vacío.
+            imagenParaRehacer = null;
+            // 2. Activamos la bandera para saber que hay un limpiado pendiente
+            hayUnLimpiadoParaRehacer = true;
+            // 3. Limpiamos el lienzo
+            lienzo.Limpiar();
+        });
 
         // Deshacer / Rehacer (los mismos que usa el menú Edición)
-        btnDeshacer.addActionListener(e -> lienzo.deshacer());
-        btnRehacer.addActionListener(e -> lienzo.rehacer());
+        btnDeshacer.addActionListener(e -> {
+            if (figurasAntesDeBorrar != null) {
+                lienzo.restaurarFiguras(figurasAntesDeBorrar);
+                lienzo.setImagenFondoDirecto(imagenAntesDeBorrar); // Restaura la imagen
+
+                figurasAntesDeBorrar = null;
+                imagenAntesDeBorrar = null;
+                hayUnLimpiadoParaRehacer = false;
+            } else {
+                lienzo.deshacer();
+            }
+        });
+
+        //Boton rehacer
+        btnRehacer.addActionListener(e -> {
+            if (hayUnLimpiadoParaRehacer || imagenParaRehacer != null) {
+                // Si estamos rehaciendo un limpiado o una imagen, limpiamos el lienzo
+                lienzo.Limpiar();
+
+                // Si había una imagen para rehacer, la volvemos a poner
+                if (imagenParaRehacer != null) {
+                    lienzo.setImagenFondoDirecto(imagenParaRehacer);
+                    imagenParaRehacer = null; // La consumimos
+                }
+
+                hayUnLimpiadoParaRehacer = false;
+            } else {
+                lienzo.rehacer();
+            }
+        });
 
         // Grosor: cada cambio del slider llega al lienzo
         sliderGrosor.addChangeListener(e -> {
@@ -160,7 +228,7 @@ public class PanelHerramientas extends JPanel {
                 -> lienzo.setOpacidad(sliderOpacidad.getValue()));
         lienzo.setOpacidad(sliderOpacidad.getValue());
 
-// Borrador
+        // Borrador
         borrador = new Borrador(lienzo);
         borrador.vincularBoton(btnBorrador);      // se activa al seleccionar el botón
         borrador.vincularLimpiar(btnLimpiar);     // Limpiar también borra sus marcas
@@ -168,20 +236,57 @@ public class PanelHerramientas extends JPanel {
         sliderGrosor.addChangeListener(e
                 -> borrador.setGrosor(sliderGrosor.getValue()));
 
+        //Otro metodo para el borrador
+        //// Borrador (Ahora es un trazo blanco para que se pueda Deshacer/Rehacer)
+        btnBorrador.addItemListener(e -> {
+            if (btnBorrador.isSelected()) {
+                lienzo.setCursor(Cursor.getDefaultCursor());
+            }
+        });
     }
+    public void activarCursorLapiz(PanelDeDibujo lienzo) {
+
+    Cursor cursorLapiz = crearCursor(
+            "/cursores/lapiz32x32.png",
+            new Point(2, 29),
+            "Lapiz"
+    );
+
+    lienzo.setCursor(cursorLapiz);
+}
+    
     // Activa la función del lápiz
 
-    public void activarLapiz() {
-        if (!btnLapiz.isSelected()) {
-            btnLapiz.doClick();
-        }
+ 
+    
+    private Cursor crearCursor(String ruta, Point punto, String nombre) {
+
+    URL imagenURL = getClass().getResource(ruta);
+
+    if (imagenURL == null) {
+        throw new IllegalArgumentException("No se encontró la imagen: " + ruta);
     }
 
-// Activa la función del borrador
+    ImageIcon imagen = new ImageIcon(imagenURL);
+
+    return Toolkit.getDefaultToolkit().createCustomCursor(
+            imagen.getImage(),
+            punto,
+            nombre
+    );
+}
+    
+    
+    
+    
+    public void activarLapiz() {
+        btnLapiz.setSelected(true);
+        btnLapiz.doClick();
+    }
+
     public void activarBorrador() {
-        if (!btnBorrador.isSelected()) {
-            btnBorrador.doClick();
-        }
+        btnBorrador.setSelected(true);
+        btnBorrador.doClick();
     }
 
     private static void configurar(javax.swing.AbstractButton b, String tooltip) {
@@ -189,6 +294,46 @@ public class PanelHerramientas extends JPanel {
         b.setFocusPainted(false);
         b.setMargin(new java.awt.Insets(0, 0, 0, 0));
         b.setPreferredSize(new Dimension(TAM_BOTON, TAM_BOTON));
+        b.setBorder(BorderFactory.createEmptyBorder());      // sin borde visible
+        b.setBorderPainted(false);                           // no pintar borde
+        b.setContentAreaFilled(false);                       // sin fondo tipo botón
+        b.setOpaque(false);                                  // fondo transparente
+        b.setRolloverEnabled(true);
+    }
+
+    private static void resaltar(javax.swing.AbstractButton b) {
+        Color hover = new Color(0xE5F0FB);
+        Color press = new Color(0xC7E0F5);
+        b.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                pintar(b, hover);
+            }
+
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                if (!b.isSelected()) {
+                    pintar(b, null);
+                }
+            }
+
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                pintar(b, press);
+            }
+
+            public void mouseReleased(java.awt.event.MouseEvent e) {
+                if (!b.isSelected()) {
+                    pintar(b, null);
+                }
+            }
+        });
+        b.addItemListener(e -> pintar(b, b.isSelected() ? hover : null));
+    }
+
+    private static void pintar(javax.swing.AbstractButton b, Color c) {
+        b.setContentAreaFilled(c != null);
+        b.setOpaque(c != null);
+        if (c != null) {
+            b.setBackground(c);
+        }
     }
 
     /**
@@ -207,8 +352,18 @@ public class PanelHerramientas extends JPanel {
         itemAbrir.addActionListener(e -> {
             BufferedImage img = servicioAbrir.abrir(ventana);
             if (img != null) {
+                figurasAntesDeBorrar = lienzo.obtenerCopiaFiguras();
+                imagenAntesDeBorrar = lienzo.getImagenFondo();
+
+                imagenParaRehacer = img; // <--- Guardamos la nueva imagen aquí
+
+                hayUnLimpiadoParaRehacer = true;
+
                 contenedor.setTamanoLienzo(img.getWidth(), img.getHeight());
-                // TODO Equipo 1/4: mostrar img en el lienzo (falta un método en PanelDeDibujo)
+                lienzo.cargarImagen(img);
+                if (borrador != null) {
+                    borrador.limpiar();
+                }
             }
         });
 
@@ -261,45 +416,45 @@ public class PanelHerramientas extends JPanel {
         abstract void dibujar(Graphics2D g2, Color trazo);
     }
 
-    private static class IconoLapiz extends IconoBase {
+//    private static class IconoLapiz extends IconoBase {
+//
+//        @Override
+//        void dibujar(Graphics2D g2, Color trazo) {
+//            g2.translate(12, 12);
+//            g2.rotate(Math.toRadians(45));
+//            g2.setColor(new Color(0xF2B84B));             // cuerpo
+//            g2.fillRect(-3, -8, 6, 13);
+//            g2.setColor(new Color(0xE58A9B));             // goma
+//            g2.fillRect(-3, -11, 6, 3);
+//            Path2D punta = new Path2D.Double();
+//            punta.moveTo(-3, 5);
+//            punta.lineTo(3, 5);
+//            punta.lineTo(0, 10);
+//            punta.closePath();
+//            g2.setColor(new Color(0xE8CFA0));
+//            g2.fill(punta);
+//            g2.setColor(trazo);
+//            g2.drawRect(-3, -11, 6, 16);
+//            g2.draw(punta);
+//        }
+//    }
 
-        @Override
-        void dibujar(Graphics2D g2, Color trazo) {
-            g2.translate(12, 12);
-            g2.rotate(Math.toRadians(45));
-            g2.setColor(new Color(0xF2B84B));             // cuerpo
-            g2.fillRect(-3, -8, 6, 13);
-            g2.setColor(new Color(0xE58A9B));             // goma
-            g2.fillRect(-3, -11, 6, 3);
-            Path2D punta = new Path2D.Double();
-            punta.moveTo(-3, 5);
-            punta.lineTo(3, 5);
-            punta.lineTo(0, 10);
-            punta.closePath();
-            g2.setColor(new Color(0xE8CFA0));
-            g2.fill(punta);
-            g2.setColor(trazo);
-            g2.drawRect(-3, -11, 6, 16);
-            g2.draw(punta);
-        }
-    }
-
-    private static class IconoBorrador extends IconoBase {
-
-        @Override
-        void dibujar(Graphics2D g2, Color trazo) {
-            g2.translate(12, 12);
-            g2.rotate(Math.toRadians(-35));
-            RoundRectangle2D cuerpo = new RoundRectangle2D.Double(-9, -5, 18, 10, 4, 4);
-            g2.setColor(new Color(0xF08FA0));             // parte rosada
-            g2.fill(cuerpo);
-            g2.setColor(new Color(0x7FA6D9));             // franja azul
-            g2.fillRect(0, -5, 9, 10);
-            g2.setColor(trazo);
-            g2.draw(cuerpo);
-            g2.drawLine(0, -5, 0, 5);
-        }
-    }
+//    private static class IconoBorrador extends IconoBase {
+//
+//        @Override
+//        void dibujar(Graphics2D g2, Color trazo) {
+//            g2.translate(12, 12);
+//            g2.rotate(Math.toRadians(-35));
+//            RoundRectangle2D cuerpo = new RoundRectangle2D.Double(-9, -5, 18, 10, 4, 4);
+//            g2.setColor(new Color(0xF08FA0));             // parte rosada
+//            g2.fill(cuerpo);
+//            g2.setColor(new Color(0x7FA6D9));             // franja azul
+//            g2.fillRect(0, -5, 9, 10);
+//            g2.setColor(trazo);
+//            g2.draw(cuerpo);
+//            g2.drawLine(0, -5, 0, 5);
+//        }
+//    }
 
     private static class IconoLimpiar extends IconoBase {
 
