@@ -20,7 +20,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Path2D;
-import java.awt.geom.RoundRectangle2D;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -34,13 +33,18 @@ import javax.swing.UIManager;
 import java.awt.GridLayout;
 import herramientaborrador.Borrador;
 import java.util.ArrayList;
+import java.awt.Cursor;
+import java.awt.Point;
+import java.awt.Toolkit;
+import java.net.URL;
+import javax.swing.ImageIcon;
 import java.util.Stack;
 
 /**
- * Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
- * etiqueta del grupo abajo. Responsable: Juana (Equipo 3). Los iconos se
- * dibujan con Java2D, no hacen falta archivos de imagen. La lógica real
- * (limpiar, borrador, grosor) la implementan los Equipos 1 y 5.
+- Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
+- etiqueta del grupo abajo. Responsable: Juana (Equipo 3). Los iconos se
+- dibujan con Java2D, no hacen falta archivos de imagen. La lógica real
+- (limpiar, borrador, grosor) la implementan los Equipos 1 y 5.
  */
 public class PanelHerramientas extends JPanel {
 
@@ -132,8 +136,19 @@ public class PanelHerramientas extends JPanel {
     }
 
     public void conectar(PanelDeDibujo lienzo) {
-        btnLapiz.addActionListener(e
-                -> lienzo.setTipoActual(PanelDeDibujo.TipoFigura.TRAZO));
+        // Cursor inicial: lápiz
+        Cursor cursorLapiz = crearCursor(
+                "/cursores/lapiz32x32.png",
+                new Point(2, 29),
+                "Lapiz"
+        );
+        lienzo.setCursor(cursorLapiz);
+
+        // Acción del botón lápiz
+        btnLapiz.addActionListener(e -> {
+            lienzo.setTipoActual(PanelDeDibujo.TipoFigura.TRAZO);
+            activarCursorLapiz(lienzo);
+        });
 
         btnGuardar.addActionListener(e -> new ServicioGuardarImagen()
                 .guardarImagen(lienzo, SwingUtilities.getWindowAncestor(btnGuardar)));
@@ -243,12 +258,43 @@ public class PanelHerramientas extends JPanel {
         });
         sliderGrosor.addChangeListener(e
                 -> borrador.setGrosor(sliderGrosor.getValue()));
+
+        btnBorrador.addItemListener(e -> {
+            if (btnBorrador.isSelected()) {
+                lienzo.setCursor(Cursor.getDefaultCursor());
+            }
+        });
     }
 
     public void actualizarCapaBorrador() {
         if (borrador != null) {
             borrador.repintar();
         }
+    }
+
+    public void activarCursorLapiz(PanelDeDibujo lienzo) {
+        Cursor cursorLapiz = crearCursor(
+                "/cursores/lapiz32x32.png",
+                new Point(2, 29),
+                "Lapiz"
+        );
+        lienzo.setCursor(cursorLapiz);
+    }
+
+    private Cursor crearCursor(String ruta, Point punto, String nombre) {
+        URL imagenURL = getClass().getResource(ruta);
+
+        if (imagenURL == null) {
+            throw new IllegalArgumentException("No se encontró la imagen: " + ruta);
+        }
+
+        ImageIcon imagen = new ImageIcon(imagenURL);
+
+        return Toolkit.getDefaultToolkit().createCustomCursor(
+                imagen.getImage(),
+                punto,
+                nombre
+        );
     }
 
     public void activarLapiz() {
