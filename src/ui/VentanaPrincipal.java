@@ -86,6 +86,10 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Sin Nombre - Paint");
         setFont(new java.awt.Font("Arial", 3, 12)); // NOI18N
+<<<<<<< Updated upstream
+=======
+        setMinimumSize(new java.awt.Dimension(915, 420));
+>>>>>>> Stashed changes
         setSize(new java.awt.Dimension(0, 0));
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -93,6 +97,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             }
         });
 
+<<<<<<< Updated upstream
         jPanel1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
 
         btnTrazo.setText("Trazo");
@@ -143,6 +148,374 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jPanel2.add(sliderGrosor, java.awt.BorderLayout.LINE_START);
 
         getContentPane().add(jPanel2, java.awt.BorderLayout.LINE_START);
+=======
+        PanelCinta.setBackground(new java.awt.Color(255, 255, 255));
+        PanelCinta.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        PanelCinta.setLayout(new java.awt.BorderLayout());
+
+        zonaHerramientas.setBackground(new java.awt.Color(255, 255, 255));
+        zonaHerramientas.setPreferredSize(new java.awt.Dimension(250, 100));
+
+        btnBorra.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/borrador.png"))); // NOI18N
+        btnBorra.setToolTipText("Borrador");
+        btnBorra.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+
+        btnLapiz.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/lapiz.png"))); // NOI18N
+        btnLapiz.setToolTipText("Lapiz");
+        btnLapiz.setAutoscrolls(true);
+        btnLapiz.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnLapiz.addActionListener(this::btnLapizActionPerformed);
+
+        jSeparador1.setOrientation(javax.swing.SwingConstants.VERTICAL);
+        jSeparador1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+
+        javax.swing.GroupLayout zonaHerramientasLayout = new javax.swing.GroupLayout(zonaHerramientas);
+        zonaHerramientas.setLayout(zonaHerramientasLayout);
+        zonaHerramientasLayout.setHorizontalGroup(
+            zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaHerramientasLayout.createSequentialGroup()
+                .addGap(44, 44, 44)
+                .addComponent(btnLapiz, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 66, Short.MAX_VALUE)
+                .addComponent(btnBorra, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(48, 48, 48)
+                .addComponent(jSeparador1, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        zonaHerramientasLayout.setVerticalGroup(
+            zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jSeparador1)
+            .addGroup(zonaHerramientasLayout.createSequentialGroup()
+                .addGap(41, 41, 41)
+                .addGroup(zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnLapiz, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                    .addComponent(btnBorra, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(51, Short.MAX_VALUE))
+        );
+
+        PanelCinta.add(zonaHerramientas, java.awt.BorderLayout.WEST);
+
+        PanelCentral.setLayout(new java.awt.BorderLayout());
+
+        zonaFiguras.setBackground(new java.awt.Color(255, 255, 255));
+        zonaFiguras.setAutoscrolls(true);
+        zonaFiguras.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        zonaFiguras.setMaximumSize(new java.awt.Dimension(257, 256));
+        zonaFiguras.setMinimumSize(new java.awt.Dimension(2, 2));
+        zonaFiguras.setLayout(new java.awt.BorderLayout());
+        PanelCentral.add(zonaFiguras, java.awt.BorderLayout.CENTER);
+
+        jSeparador2.setOrientation(javax.swing.SwingConstants.VERTICAL);
+        PanelCentral.add(jSeparador2, java.awt.BorderLayout.LINE_END);
+
+        zonaEstadoFiguras.setBackground(new java.awt.Color(255, 255, 255));
+
+        jCheckBox1.setText("Relleno");
+
+        jSeparador3.setOrientation(javax.swing.SwingConstants.VERTICAL);
+        jSeparador3.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+
+        jSeparador4.setOrientation(javax.swing.SwingConstants.VERTICAL);
+        jSeparador4.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+
+        btnEnviarAtras.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/icons8-send-backward-48.png"))); // NOI18N
+        btnEnviarAtras.addActionListener(this::btnEnviarAtrasActionPerformed);
+
+        btnTraerAdelante.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/icons8-bring-forward-48.png"))); // NOI18N
+
+        javax.swing.GroupLayout zonaEstadoFigurasLayout = new javax.swing.GroupLayout(zonaEstadoFiguras);
+        zonaEstadoFiguras.setLayout(zonaEstadoFigurasLayout);
+        zonaEstadoFigurasLayout.setHorizontalGroup(
+            zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, zonaEstadoFigurasLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jSeparador3, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
+                        .addGap(0, 15, Short.MAX_VALUE)
+                        .addComponent(jCheckBox1))
+                    .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
+                        .addComponent(btnEnviarAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jSeparador4, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        zonaEstadoFigurasLayout.setVerticalGroup(
+            zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
+                .addGap(11, 11, 11)
+                .addComponent(jCheckBox1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnEnviarAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                .addContainerGap(52, Short.MAX_VALUE))
+            .addComponent(jSeparador4, javax.swing.GroupLayout.Alignment.TRAILING)
+            .addComponent(jSeparador3)
+        );
+
+        PanelCentral.add(zonaEstadoFiguras, java.awt.BorderLayout.LINE_END);
+
+        PanelCinta.add(PanelCentral, java.awt.BorderLayout.CENTER);
+
+        panelDerecho.setLayout(new java.awt.BorderLayout());
+
+        zonaEstadoColor.setMinimumSize(new java.awt.Dimension(20, 22));
+        zonaEstadoColor.setPreferredSize(new java.awt.Dimension(100, 90));
+
+        panelColorActual.setBackground(new java.awt.Color(0, 0, 0));
+        panelColorActual.setPreferredSize(new java.awt.Dimension(35, 35));
+
+        panelColorAnterior.setBackground(new java.awt.Color(255, 255, 255));
+        panelColorAnterior.setPreferredSize(new java.awt.Dimension(35, 35));
+
+        javax.swing.GroupLayout zonaEstadoColorLayout = new javax.swing.GroupLayout(zonaEstadoColor);
+        zonaEstadoColor.setLayout(zonaEstadoColorLayout);
+        zonaEstadoColorLayout.setHorizontalGroup(
+            zonaEstadoColorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaEstadoColorLayout.createSequentialGroup()
+                .addGap(34, 34, 34)
+                .addGroup(zonaEstadoColorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(panelColorActual, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(panelColorAnterior, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        zonaEstadoColorLayout.setVerticalGroup(
+            zonaEstadoColorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaEstadoColorLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(panelColorActual, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(panelColorAnterior, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        panelDerecho.add(zonaEstadoColor, java.awt.BorderLayout.CENTER);
+
+        zonaColores.setBackground(new java.awt.Color(255, 255, 255));
+        zonaColores.setPreferredSize(new java.awt.Dimension(290, 100));
+
+        panelBotones.setBackground(new java.awt.Color(255, 255, 255));
+        panelBotones.setName("PanelBotones"); // NOI18N
+        panelBotones.setPreferredSize(new java.awt.Dimension(280, 63));
+        panelBotones.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        btnNegro.setBackground(new java.awt.Color(0, 0, 0));
+        btnNegro.setToolTipText("Negro");
+        btnNegro.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnNegro.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnNegro);
+
+        btnGris.setBackground(new java.awt.Color(102, 102, 102));
+        btnGris.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        btnGris.setToolTipText("Gris");
+        btnGris.setFocusPainted(false);
+        btnGris.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnGris.setIconTextGap(8);
+        btnGris.setName(""); // NOI18N
+        btnGris.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnGris);
+
+        btnRojo.setBackground(new java.awt.Color(204, 0, 0));
+        btnRojo.setToolTipText("Rojo");
+        btnRojo.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnRojo);
+
+        btnNaranja.setBackground(new java.awt.Color(255, 153, 0));
+        btnNaranja.setToolTipText("Naranja");
+        btnNaranja.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnNaranja);
+
+        btnAmarillo.setBackground(new java.awt.Color(255, 255, 0));
+        btnAmarillo.setToolTipText("Amarillo");
+        btnAmarillo.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnAmarillo);
+
+        btnVerde.setBackground(new java.awt.Color(0, 153, 0));
+        btnVerde.setToolTipText("Verde");
+        btnVerde.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnVerde);
+
+        btnAzul.setBackground(new java.awt.Color(51, 51, 255));
+        btnAzul.setToolTipText("Azul");
+        btnAzul.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnAzul);
+
+        btnPurpura.setBackground(new java.awt.Color(204, 0, 204));
+        btnPurpura.setToolTipText("Púrpura");
+        btnPurpura.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnPurpura);
+
+        btnMarron.setBackground(new java.awt.Color(153, 102, 0));
+        btnMarron.setToolTipText("Marrón");
+        btnMarron.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnMarron);
+
+        btnBlanco.setToolTipText("Blanco");
+        btnBlanco.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnBlanco);
+
+        btnGrisClaro.setBackground(new java.awt.Color(153, 153, 153));
+        btnGrisClaro.setToolTipText("Gris Claro");
+        btnGrisClaro.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnGrisClaro);
+
+        btnRosa.setBackground(new java.awt.Color(255, 204, 204));
+        btnRosa.setToolTipText("Rosa");
+        btnRosa.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnRosa);
+
+        btnDorado1.setBackground(new java.awt.Color(255, 222, 0));
+        btnDorado1.setToolTipText("Dorado");
+        btnDorado1.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnDorado1);
+
+        btnAmarilloClaro.setBackground(new java.awt.Color(255, 255, 157));
+        btnAmarilloClaro.setToolTipText("Amarillo Claro");
+        btnAmarilloClaro.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnAmarilloClaro);
+
+        btnLima.setBackground(new java.awt.Color(51, 255, 51));
+        btnLima.setToolTipText("Lima");
+        btnLima.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnLima);
+
+        btnCeleste.setBackground(new java.awt.Color(115, 251, 253));
+        btnCeleste.setToolTipText("Celeste");
+        btnCeleste.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnCeleste);
+
+        btnLavanda.setBackground(new java.awt.Color(238, 138, 248));
+        btnLavanda.setToolTipText("Lavanda");
+        btnLavanda.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnLavanda);
+
+        btnMarronClaro.setBackground(new java.awt.Color(196, 164, 132));
+        btnMarronClaro.setToolTipText("Marrón Claro");
+        btnMarronClaro.setPreferredSize(new java.awt.Dimension(25, 25));
+        panelBotones.add(btnMarronClaro);
+
+        jButton21.setToolTipText("Marrón Claro");
+        jButton21.setPreferredSize(new java.awt.Dimension(20, 24));
+
+        jSeparador5.setOrientation(javax.swing.SwingConstants.VERTICAL);
+        jSeparador5.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+
+        jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel2.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+
+        btnSelectorColores.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/selector-de-color_1.png"))); // NOI18N
+        btnSelectorColores.setToolTipText("Selector de colores");
+        btnSelectorColores.setBorder(null);
+        btnSelectorColores.setBorderPainted(false);
+        btnSelectorColores.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        btnSelectorColores.setFocusTraversalPolicyProvider(true);
+        btnSelectorColores.setMaximumSize(new java.awt.Dimension(25, 25));
+        btnSelectorColores.setMinimumSize(new java.awt.Dimension(25, 25));
+        btnSelectorColores.setPreferredSize(new java.awt.Dimension(25, 25));
+
+        btnSelectorColor.setToolTipText("Color Seleccionado");
+        btnSelectorColor.setPreferredSize(new java.awt.Dimension(25, 25));
+        btnSelectorColor.addActionListener(this::btnSelectorColorActionPerformed);
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(btnSelectorColores, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 22, Short.MAX_VALUE)
+                .addComponent(btnSelectorColor, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(btnSelectorColor, javax.swing.GroupLayout.DEFAULT_SIZE, 33, Short.MAX_VALUE)
+            .addComponent(btnSelectorColores, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 33, Short.MAX_VALUE)
+        );
+
+        javax.swing.GroupLayout zonaColoresLayout = new javax.swing.GroupLayout(zonaColores);
+        zonaColores.setLayout(zonaColoresLayout);
+        zonaColoresLayout.setHorizontalGroup(
+            zonaColoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaColoresLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jSeparador5, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(2, 2, 2)
+                .addGroup(zonaColoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(zonaColoresLayout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(panelBotones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(15, 15, 15))
+        );
+        zonaColoresLayout.setVerticalGroup(
+            zonaColoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaColoresLayout.createSequentialGroup()
+                .addComponent(panelBotones, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+            .addComponent(jSeparador5)
+        );
+
+        panelBotones.getAccessibleContext().setAccessibleDescription("");
+
+        panelDerecho.add(zonaColores, java.awt.BorderLayout.CENTER);
+
+        zonaEstadoColor1.setBackground(new java.awt.Color(255, 255, 255));
+        zonaEstadoColor1.setMinimumSize(new java.awt.Dimension(20, 22));
+        zonaEstadoColor1.setPreferredSize(new java.awt.Dimension(100, 90));
+
+        panelColorActual1.setBackground(new java.awt.Color(0, 0, 0));
+        panelColorActual1.setPreferredSize(new java.awt.Dimension(35, 35));
+
+        panelColorAnterior1.setPreferredSize(new java.awt.Dimension(35, 35));
+
+        javax.swing.GroupLayout zonaEstadoColor1Layout = new javax.swing.GroupLayout(zonaEstadoColor1);
+        zonaEstadoColor1.setLayout(zonaEstadoColor1Layout);
+        zonaEstadoColor1Layout.setHorizontalGroup(
+            zonaEstadoColor1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaEstadoColor1Layout.createSequentialGroup()
+                .addGap(34, 34, 34)
+                .addGroup(zonaEstadoColor1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(panelColorActual1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(panelColorAnterior1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(31, Short.MAX_VALUE))
+        );
+        zonaEstadoColor1Layout.setVerticalGroup(
+            zonaEstadoColor1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(zonaEstadoColor1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(panelColorActual1, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(panelColorAnterior1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(25, Short.MAX_VALUE))
+        );
+
+        panelDerecho.add(zonaEstadoColor1, java.awt.BorderLayout.LINE_START);
+
+        PanelCinta.add(panelDerecho, java.awt.BorderLayout.EAST);
+
+        getContentPane().add(PanelCinta, java.awt.BorderLayout.PAGE_START);
+        PanelCinta.getAccessibleContext().setAccessibleDescription("");
+
+        ZonaLienzo.setLayout(new java.awt.BorderLayout());
+        ZonaLienzo.add(zonaGrosor, java.awt.BorderLayout.LINE_START);
+
+        getContentPane().add(ZonaLienzo, java.awt.BorderLayout.CENTER);
+
+        jLabel4.setText("jLabel2");
+        jPanel1.add(jLabel4);
+
+        getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_END);
+
+        jMenuBar1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+>>>>>>> Stashed changes
 
         jMenu1.setText("Archivo");
 
@@ -153,6 +526,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jMenuBar1.add(jMenu1);
 
         jMenu2.setText("Edición");
+        jMenu2.addActionListener(this::jMenu2ActionPerformed);
 
         btnDeshacer1.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Z, java.awt.event.InputEvent.CTRL_DOWN_MASK));
         btnDeshacer1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/deshacer16x16.png"))); // NOI18N
@@ -190,32 +564,53 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnTrazoActionPerformed
 
     private void btnDeshacer1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeshacer1ActionPerformed
-        if (panelDeDibujo != null) {
-            panelDeDibujo.deshacer();// TODO add your handling code here:
+        herramientas.btnDeshacer.doClick();
     }//GEN-LAST:event_btnDeshacer1ActionPerformed
+<<<<<<< Updated upstream
     }
+=======
+
+>>>>>>> Stashed changes
     private void btnDeshacer2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeshacer2ActionPerformed
-        if (panelDeDibujo != null) {
-            panelDeDibujo.deshacer();// TODO add your handling code here:
-        }
+        herramientas.btnDeshacer.doClick();
     }//GEN-LAST:event_btnDeshacer2ActionPerformed
 
     private void btnRehacer1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRehacer1ActionPerformed
-        if (panelDeDibujo != null) {
-            panelDeDibujo.rehacer();
-        }
+        herramientas.btnRehacer.doClick();
     }//GEN-LAST:event_btnRehacer1ActionPerformed
 
     private void btnRehacer2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRehacer2ActionPerformed
-        if (panelDeDibujo != null) {
-            panelDeDibujo.rehacer();
-        }
+        herramientas.btnRehacer.doClick();
     }//GEN-LAST:event_btnRehacer2ActionPerformed
 
     private void sliderGrosorMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_sliderGrosorMouseClicked
         // TODO add your handling code here:
     }//GEN-LAST:event_sliderGrosorMouseClicked
 
+<<<<<<< Updated upstream
+=======
+    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+        // TODO add your handling code here:
+        servicioNuevoDocumento.nuevoDocumento();
+    }//GEN-LAST:event_jMenuItem2ActionPerformed
+
+    private void btnSelectorColorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSelectorColorActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSelectorColorActionPerformed
+
+    private void btnLapizActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLapizActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnLapizActionPerformed
+
+    private void btnEnviarAtrasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarAtrasActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnEnviarAtrasActionPerformed
+
+    private void jMenu2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenu2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenu2ActionPerformed
+
+>>>>>>> Stashed changes
     /**
      * @param args the command line arguments
      */
