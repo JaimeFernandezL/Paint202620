@@ -333,7 +333,7 @@ public class VentanaPrincipal extends JFrame {
         zonaEstadoFiguras.setBackground(new java.awt.Color(255, 255, 255));
 
         jCheckBox1.setText("Relleno");
-        jCheckBox1.setToolTipText("Rellenar idiotaaaa");
+        jCheckBox1.setToolTipText("Rellenar");
 
         jSeparador3.setOrientation(javax.swing.SwingConstants.VERTICAL);
         jSeparador3.setBorder(javax.swing.BorderFactory.createEtchedBorder());

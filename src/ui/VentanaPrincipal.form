@@ -322,7 +322,7 @@
                 <Component class="javax.swing.JCheckBox" name="jCheckBox1">
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Relleno"/>
-                    <Property name="toolTipText" type="java.lang.String" value="Rellenar idiotaaaa"/>
+                    <Property name="toolTipText" type="java.lang.String" value="Rellenar"/>
                   </Properties>
                 </Component>
                 <Component class="javax.swing.JSeparator" name="jSeparador3">
