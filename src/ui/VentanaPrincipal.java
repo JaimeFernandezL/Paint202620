@@ -139,7 +139,7 @@ public class VentanaPrincipal extends JFrame {
 
         ZonaLienzo.setLayout(new BorderLayout());
 
-        zonaGrosor.setPreferredSize(new Dimension(75, 100));
+        zonaGrosor.setPreferredSize(new Dimension(90, 100));
         zonaGrosor.add(herramientas.getPanelGrosor(), BorderLayout.CENTER);
 
         ZonaLienzo.add(zonaGrosor, BorderLayout.WEST);
@@ -168,7 +168,7 @@ public class VentanaPrincipal extends JFrame {
         herramientas.btnLapiz.setSelected(true);
 
         // Establecemos un tamaño base de respaldo en caso de que el usuario restaure la ventana
-        setMinimumSize(new Dimension(900, 600));
+        setMinimumSize(new Dimension(980, 420));
         setSize(1000, 700);
 
         herramientas.instalarMenuArchivo(jMenu1, jMenuItem2, jMenuItem1,
