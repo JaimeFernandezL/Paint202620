@@ -43,25 +43,36 @@ public class GestorColor {
     }
 
     public void conectarCuadros(javax.swing.JPanel actual,
-        javax.swing.JPanel anterior) {
+            javax.swing.JPanel anterior) {
 
-    actual.addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent e) {
-            cambiarColor(actual.getBackground());
-        }
-    });
+        final javax.swing.border.Border bordeSeleccionado
+                = javax.swing.BorderFactory.createLineBorder(Color.GRAY, 2);
+        final javax.swing.border.Border bordeNormal
+                = javax.swing.BorderFactory.createBevelBorder(
+                        javax.swing.border.BevelBorder.RAISED);
 
-    anterior.addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent e) {
-            seleccionarColorAnterior();
+        actual.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                cambiarColor(actual.getBackground());
+                actual.setBorder(bordeSeleccionado);
+                anterior.setBorder(bordeNormal);
+            }
+        });
 
-            actual.setBackground(colorActual);
-            anterior.setBackground(colorAnterior);
-        }
-    });
-}
+        anterior.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                seleccionarColorAnterior();
+
+                actual.setBackground(colorActual);
+                anterior.setBackground(colorAnterior);
+
+                anterior.setBorder(bordeSeleccionado);
+                actual.setBorder(bordeNormal);
+            }
+        });
+    }
 
     /**
      * Cambia el color actual. Si es igual al actual, no hace nada. Si es

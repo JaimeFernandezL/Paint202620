@@ -32,6 +32,7 @@ public class PanelFiguras extends JPanel {
     private final ButtonGroup grupoHerramientas;
     private final Cursor cursorFiguras;
     
+    
     public PanelFiguras(PanelDeDibujo panelDeDibujo,
             ButtonGroup grupoHerramientas) {
 
@@ -140,6 +141,7 @@ private Cursor crearCursor(String ruta, Point punto, String nombre) {
         boton.addActionListener(e
                 -> {
             panelDeDibujo.setTipoActual(tipo);
+            panelDeDibujo.setCursorHerramienta(cursorFiguras); 
             panelDeDibujo.setCursor(cursorFiguras);
         });
 

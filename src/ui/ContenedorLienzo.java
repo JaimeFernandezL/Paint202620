@@ -19,6 +19,8 @@ import java.awt.Point;
 // Importaciones para capturar los eventos de clic y arrastre sobre las asas del lienzo
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 // Importaciones de componentes visuales de Swing
 import javax.swing.BorderFactory;
@@ -52,6 +54,10 @@ public class ContenedorLienzo extends JScrollPane {
 
     // Panel contenedor que agrupa el lienzo en el centro y las asas en los bordes derecho e inferior
     private final JPanel marco = new JPanel(new BorderLayout());
+
+    // Callbacks para historial de deshacer/rehacer al redimensionar el lienzo
+    private Consumer<Dimension> alIniciarRedimensionUsuario;
+    private BiConsumer<Dimension, Dimension> alTerminarRedimensionUsuario;
 
     /**
      * Constructor del ContenedorLienzo.
@@ -132,12 +138,20 @@ public class ContenedorLienzo extends JScrollPane {
      * @param alto  Nuevo alto deseado en píxeles.
      */
     public void setTamanoLienzo(int ancho, int alto) {
+        setTamanoLienzo(ancho, alto, true);
+    }
+
+    /**
+     * Actualiza el tamaño del lienzo. Si {@code recortar} es false, solo cambia
+     * las dimensiones (útil al restaurar un estado en deshacer).
+     */
+    public void setTamanoLienzo(int ancho, int alto, boolean recortar) {
         // Restringimos el ancho y el alto dentro del rango [MINIMO, MAXIMO]
         int w = Math.max(MINIMO, Math.min(MAXIMO, ancho));
         int h = Math.max(MINIMO, Math.min(MAXIMO, alto));
 
         // Si el lienzo es una instancia de PanelDeDibujo, aplicamos el recorte destructivo
-        if (lienzo instanceof PanelDeDibujo panel) {
+        if (recortar && lienzo instanceof PanelDeDibujo panel) {
             panel.recortarAlTamano(w, h);
         }
 
@@ -151,6 +165,14 @@ public class ContenedorLienzo extends JScrollPane {
 
         // Solicitamos el repintado visual inmediato
         repaint();
+    }
+
+    public void setAlIniciarRedimensionUsuario(Consumer<Dimension> listener) {
+        this.alIniciarRedimensionUsuario = listener;
+    }
+
+    public void setAlTerminarRedimensionUsuario(BiConsumer<Dimension, Dimension> listener) {
+        this.alTerminarRedimensionUsuario = listener;
     }
 
     /**
@@ -189,6 +211,9 @@ public class ContenedorLienzo extends JScrollPane {
                 inicio = e.getLocationOnScreen();
                 // Guardamos el tamaño inicial del lienzo
                 tamInicial = new Dimension(lienzo.getPreferredSize());
+                if (alIniciarRedimensionUsuario != null) {
+                    alIniciarRedimensionUsuario.accept(new Dimension(tamInicial));
+                }
             }
 
             @Override
@@ -206,6 +231,21 @@ public class ContenedorLienzo extends JScrollPane {
 
                 // Aplicamos el nuevo tamaño al lienzo
                 setTamanoLienzo(w, h);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (inicio != null && tamInicial != null) {
+                    Dimension actual = new Dimension(lienzo.getPreferredSize());
+                    if (actual.width != tamInicial.width || actual.height != tamInicial.height) {
+                        if (alTerminarRedimensionUsuario != null) {
+                            alTerminarRedimensionUsuario.accept(
+                                    new Dimension(tamInicial), actual);
+                        }
+                    }
+                }
+                inicio = null;
+                tamInicial = null;
             }
         };
 

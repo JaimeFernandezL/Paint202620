@@ -62,6 +62,18 @@ public class PanelDeDibujo extends JPanel {
     private java.awt.image.BufferedImage imagenFondo = null;
     private Color colorActual = Color.BLACK;
     private Runnable alCrearFigura;
+    // Nuevo campo: cursor de la herramienta activa (cruz, lápiz, etc.)
+    private Cursor cursorHerramienta = Cursor.getDefaultCursor();
+
+    public void setCursorHerramienta(Cursor c) {
+        if (c != null) {
+            this.cursorHerramienta = c;
+            // Si no hay figura seleccionada, aplicar ya
+            if (figuraSeleccionada == null) {
+                setCursor(c);
+            }
+        }
+    }
 
     public PanelDeDibujo() {
         setBackground(Color.WHITE);
@@ -191,8 +203,9 @@ public class PanelDeDibujo extends JPanel {
 
             @Override
             public void mouseMoved(MouseEvent e) {
+                // Si no hay figura seleccionada, NO tocar el cursor:
+                // lo controla PanelFiguras (cursorCruz) o PanelHerramientas (lápiz)
                 if (figuraSeleccionada == null) {
-                    setCursor(Cursor.getDefaultCursor());
                     return;
                 }
                 int nodo = detectarNodo(e.getPoint(), figuraSeleccionada.getBounds());
@@ -209,7 +222,7 @@ public class PanelDeDibujo extends JPanel {
                         setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
                         break;
                     default:
-                        setCursor(Cursor.getDefaultCursor());
+                        setCursor(cursorHerramienta);   //  NO DEFAULT_CURSOR!!!!!!
                         break;
                 }
             }
@@ -254,7 +267,7 @@ public class PanelDeDibujo extends JPanel {
     public void deseleccionarFigura() {
         this.figuraSeleccionada = null;
         this.nodoArrastrado = -1;
-        setCursor(Cursor.getDefaultCursor());
+        setCursor(cursorHerramienta);
         repaint();
     }
 
@@ -343,166 +356,4 @@ public class PanelDeDibujo extends JPanel {
 
     private void redimensionarOMover(Point p) {
         Rectangle r = figuraSeleccionada.getBounds();
-        int x1 = r.x;
-        int y1 = r.y;
-        int x2 = r.x + r.width;
-        int y2 = r.y + r.height;
-
-        switch (nodoArrastrado) {
-            case 0:
-                x1 = p.x;
-                y1 = p.y;
-                break;
-            case 1:
-                x2 = p.x;
-                y1 = p.y;
-                break;
-            case 2:
-                x2 = p.x;
-                y2 = p.y;
-                break;
-            case 3:
-                x1 = p.x;
-                y2 = p.y;
-                break;
-            case 4:
-                int dx = p.x - puntoArrastreAnterior.x;
-                int dy = p.y - puntoArrastreAnterior.y;
-                x1 += dx;
-                y1 += dy;
-                x2 += dx;
-                y2 += dy;
-                puntoArrastreAnterior = p;
-                break;
-        }
-
-        figuraSeleccionada.setLimites(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
-        recortesFiguras.put(figuraSeleccionada, new Area(new Rectangle(0, 0, getWidth(), getHeight())));
-    }
-
-    public void setTipoActual(TipoFigura tipo) {
-        tipoActual = Objects.requireNonNull(tipo);
-        deseleccionarFigura();
-    }
-
-    public void setRellenarFigura(boolean rellenar) {
-        this.rellenarFigura = rellenar;
-        if (figuraSeleccionada != null) {
-            figuraSeleccionada.setRelleno(rellenar);
-            repaint();
-        }
-    }
-
-    public void limpiarLienzo() {
-        this.figuras.clear();
-        this.figurasRehacer.clear();
-        this.recortesFiguras.clear();
-        this.figuraActual = null;
-        this.figuraSeleccionada = null;
-        this.imagenFondo = null;
-        this.repaint();
-    }
-
-    public void Limpiar() {
-        limpiarLienzo();
-    }
-
-    public void setGrosorActual(int grosor) {
-        this.grosorActual = grosor;
-        if (figuraSeleccionada != null) {
-            figuraSeleccionada.setGrosor(grosor);
-            repaint();
-        }
-    }
-
-    public void deshacer() {
-        if (figuras != null && !figuras.isEmpty()) {
-            Figura ultimaFigura = figuras.remove(figuras.size() - 1);
-            if (ultimaFigura == figuraSeleccionada) {
-                figuraSeleccionada = null;
-            }
-            figurasRehacer.add(ultimaFigura);
-            repaint();
-        }
-    }
-
-    public void rehacer() {
-        if (figurasRehacer != null && !figurasRehacer.isEmpty()) {
-            Figura figuraARestaurar = figurasRehacer.remove(figurasRehacer.size() - 1);
-            figuras.add(figuraARestaurar);
-            figuraSeleccionada = null;
-            repaint();
-        }
-    }
-
-    public void setOpacidad(int opacidad) {
-        this.opacidadActual = opacidad / 100.0f;
-        if (figuraSeleccionada != null) {
-            figuraSeleccionada.setOpacidad(this.opacidadActual);
-            repaint();
-        }
-    }
-
-    public void recortarAlTamano(int nuevoAncho, int nuevoAlto) {
-        Area nuevoLimite = new Area(new Rectangle(0, 0, Math.max(0, nuevoAncho), Math.max(0, nuevoAlto)));
-
-        for (Figura figura : figuras) {
-            Area areaFigura = recortesFiguras.get(figura);
-            if (areaFigura == null) {
-                areaFigura = new Area(nuevoLimite);
-                recortesFiguras.put(figura, areaFigura);
-            } else {
-                areaFigura.intersect(nuevoLimite);
-            }
-        }
-
-        for (Figura figura : figurasRehacer) {
-            Area areaFigura = recortesFiguras.get(figura);
-            if (areaFigura != null) {
-                areaFigura.intersect(nuevoLimite);
-            }
-        }
-    }
-
-    public void setColor(Color color) {
-        if (color != null) {
-            this.colorActual = color;
-            if (figuraSeleccionada != null) {
-                figuraSeleccionada.setColor(color);
-                repaint();
-            }
-        }
-    }
-
-    public Color getColor() {
-        return colorActual;
-    }
-
-    public void cargarImagen(java.awt.image.BufferedImage imagen) {
-        if (imagen != null) {
-            this.imagenFondo = imagen;
-            this.repaint();
-        }
-    }
-
-    public ArrayList<Figura> obtenerCopiaFiguras() {
-        return new ArrayList<>(this.figuras);
-    }
-
-    public void restaurarFiguras(ArrayList<Figura> figurasGuardadas) {
-        this.figuras.clear();
-        this.figuras.addAll(figurasGuardadas);
-        this.figurasRehacer.clear();
-        this.figuraSeleccionada = null;
-        this.repaint();
-    }
-
-    public java.awt.image.BufferedImage getImagenFondo() {
-        return this.imagenFondo;
-    }
-
-    public void setImagenFondoDirecto(java.awt.image.BufferedImage img) {
-        this.imagenFondo = img;
-        this.repaint();
-    }
-}
+        int x1

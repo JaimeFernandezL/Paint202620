@@ -21,6 +21,9 @@ import ui.PanelDeDibujo;
 import java.awt.Shape;
 import java.awt.geom.Area;
 import java.util.Map;
+import java.awt.Toolkit;
+import java.awt.image.BufferedImage;
+import java.awt.Cursor;
 
 /**
  * Clase Borrador. Se encarga de cubrir lo dibujado en el lienzo ordenado por
@@ -48,6 +51,7 @@ public class Borrador {
     boolean activo = false;
     int grosor = 10;
     private Runnable alBorrar;
+    Cursor cursorInvisible;
 
     public Borrador(PanelDeDibujo panel) {
         this.panel = panel;
@@ -145,6 +149,45 @@ public class Borrador {
         return false;
     }
 
+    public Object getUltimaMarca() {
+        if (marcas.isEmpty()) {
+            return null;
+        }
+        return marcas.get(marcas.size() - 1);
+    }
+
+    public boolean quitarMarca(Object marca) {
+        if (marca instanceof Marca m && marcas.remove(m)) {
+            capa.repaint();
+            return true;
+        }
+        return false;
+    }
+
+    public void restaurarMarca(Object marca) {
+        if (marca instanceof Marca m && !marcas.contains(m)) {
+            marcas.add(m);
+            capa.repaint();
+        }
+    }
+
+    public ArrayList<Object> obtenerCopiaMarcas() {
+        return new ArrayList<>(marcas);
+    }
+
+    public void restaurarMarcas(ArrayList<Object> marcasGuardadas) {
+        marcas.clear();
+        marcasRehacer.clear();
+        if (marcasGuardadas != null) {
+            for (Object marca : marcasGuardadas) {
+                if (marca instanceof Marca m) {
+                    marcas.add(m);
+                }
+            }
+        }
+        capa.repaint();
+    }
+
     @SuppressWarnings("unchecked")
     List<Figura> obtenerFiguras() {
         try {
@@ -179,6 +222,11 @@ public class Borrador {
 
     public void activar() {
         activo = true;
+        // cursor transparente para que solo se vea el icono del borrador
+        cursorInvisible = Toolkit.getDefaultToolkit().createCustomCursor(
+                new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB),
+                new Point(0, 0), "invisible");
+        capa.setCursor(cursorInvisible);
         panel.deseleccionarFigura();
         capa.repaint();
     }
@@ -261,7 +309,7 @@ public class Borrador {
             Stroke strokeAntes = g2.getStroke();
 
             g2.setColor(panel.getBackground());
-            g2.setStroke(new BasicStroke(m.grosor, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_MITER));
+            g2.setStroke(new BasicStroke(m.grosor, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 
             if (m.puntos.size() == 1) {
                 Point p = m.puntos.get(0);
@@ -280,13 +328,26 @@ public class Borrador {
         void pintarIcono(Graphics2D g2) {
             Color colorAntes = g2.getColor();
             Stroke strokeAntes = g2.getStroke();
-
+            
             g2.setStroke(new BasicStroke(1));
             g2.setColor(Color.BLACK);
-            g2.drawRect(posicion.x, posicion.y, 10, 10);
-
+            g2.drawRoundRect(posicion.x, posicion.y, 10, 10, 10, 10);
+            
+            
+             //Codigo para icono de borrador
+             int r = grosor / 2;
+             int x = posicion.x; 
+             int y = posicion.y; 
+             g2.setColor(Color.BLUE);
+             g2.fillRect(x, y, 20, 12);
+             g2.setColor(Color.PINK);
+             g2.fillRect(x, y, 7, 12);
+             g2.setColor(Color.DARK_GRAY);
+             g2.drawRect(x, y, 20, 12);
+            
             g2.setColor(colorAntes);
             g2.setStroke(strokeAntes);
         }
+
     }
 }
