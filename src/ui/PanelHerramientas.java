@@ -44,10 +44,10 @@ import java.util.Stack;
 import figuras.Figura;
 
 /**
-- Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
-- etiqueta del grupo abajo. Responsable: Juana (Equipo 3). Los iconos se
-- dibujan con Java2D, no hacen falta archivos de imagen. La lógica real
-- (limpiar, borrador, grosor) la implementan los Equipos 1 y 5.
+ * Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
+ * etiqueta del grupo abajo. Responsable: Juana (Equipo 3). Los iconos se
+ * dibujan con Java2D, no hacen falta archivos de imagen. La lógica real
+ * (limpiar, borrador, grosor) la implementan los Equipos 1 y 5.
  */
 public class PanelHerramientas extends JPanel {
 
@@ -146,6 +146,7 @@ public class PanelHerramientas extends JPanel {
                 new Point(2, 29),
                 "Lapiz"
         );
+        lienzo.setCursorHerramienta(cursorLapiz);
         lienzo.setCursor(cursorLapiz);
 
         // Acción del botón lápiz
@@ -207,6 +208,7 @@ public class PanelHerramientas extends JPanel {
 
         btnBorrador.addItemListener(e -> {
             if (btnBorrador.isSelected()) {
+                lienzo.setCursorHerramienta(Cursor.getDefaultCursor());
                 lienzo.setCursor(Cursor.getDefaultCursor());
             }
         });
@@ -333,6 +335,7 @@ public class PanelHerramientas extends JPanel {
                 new Point(2, 29),
                 "Lapiz"
         );
+        lienzo.setCursorHerramienta(cursorLapiz);
         lienzo.setCursor(cursorLapiz);
     }
 

@@ -13,11 +13,9 @@ import java.awt.Point;
  *
  * @author josearielpereyra
  */
+
 public class Linea extends Figura {
-
-    private Point puntoInicial;
-    private Point puntoFinal;
-
+    
     public Linea() {
         this(new Point(), new Point());
     }
@@ -27,22 +25,44 @@ public class Linea extends Figura {
     }
 
     public Linea(Point puntoInicial, Point puntoFinal) {
+        super(puntoInicial, false);
+        actualizar(puntoFinal);
+    }
+    
+    // Inicio de logica de constructores de rama feature/control-opacidad
+    //public Linea(Point puntoInicial, float opacidad) {
+    //    this(puntoInicial, puntoInicial, opacidad);
+    //}
+
+    /*
+    public Linea(Point puntoInicial, Point puntoFinal) {
+        this(puntoInicial, puntoFinal, 1.0f);
+    }
+    */
+
+    //public Linea(Point puntoInicial, Point puntoFinal, float opacidad) {
+    //    super(opacidad);
+    //    this.puntoInicial = puntoInicial;
+    //    this.puntoFinal = puntoFinal;
+    //}
+    // Fin de logica de constructores de rama feature/control-opacidad
+    
+    /*
+    // Cambio de la rama feature/equipo-5-herramientas-merge-develop
+    public Linea(Point puntoInicial, Point puntoFinal) {
         this.puntoInicial = puntoInicial;
         this.puntoFinal = puntoFinal;
     }
+    */
 
     @Override
     public void dibujar(Graphics g) {
-        Graphics2D g2d = (Graphics2D) g;
-        g2d.setStroke(new BasicStroke(grosor, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        
-        g2d.drawLine(puntoInicial.x, puntoInicial.y, puntoFinal.x, puntoFinal.y);
-        
+        Graphics2D copia = prepararGraficos(g);
+        try {
+            copia.setStroke(new BasicStroke(grosor, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            copia.drawLine(puntoInicial.x, puntoInicial.y, puntoFinal.x, puntoFinal.y);
+        } finally {
+            copia.dispose();
+        }
     }
-
-    @Override
-    public void actualizar(Point puntoActual) {
-        puntoFinal = puntoActual;
-    }
-
 }

@@ -1,59 +1,288 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package ui;
 
+import archivos.ServicioGuardarImagen;
 import java.awt.BorderLayout;
-//import javax.swing.JButton;
+import archivos.ServicioNuevoDocumento;
+import javax.swing.*;
+import java.awt.Color;
+import java.awt.Dimension;
+import javax.swing.ButtonGroup;
+import javax.swing.JToggleButton;
 
-/**
- *
- * @author josearielpereyra
- */
-public class VentanaPrincipal extends javax.swing.JFrame {
+public class VentanaPrincipal extends JFrame {
 
+    //Atributos y metodos para conectar toda la interfaz con BarraEstado
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPrincipal.class.getName());
+    private final PanelDeDibujo panelDeDibujo = new PanelDeDibujo();
+    private final ContenedorLienzo contenedorLienzo = new ContenedorLienzo(panelDeDibujo);
+    private final JToggleButton btnOvalo = new JToggleButton("Óvalo");
+    private final JToggleButton btnCirculo = new JToggleButton("Círculo");
+    private final JToggleButton btnRombo = new JToggleButton("Rombo");
+    private final JToggleButton btnPentagono = new JToggleButton("Pentagono");
+    private final JToggleButton btnCorazon = new JToggleButton("Corazon");
+    private final JToggleButton btnFlecha = new JToggleButton("Flecha");
+    private final JToggleButton btnHexagono = new JToggleButton("Hexágono");
+    private final JToggleButton btnEstrella = new JToggleButton("Estrella");
 
-    PanelDeDibujo panelDeDibujo = new PanelDeDibujo();
+    private ServicioNuevoDocumento servicioNuevoDocumento;
+    private final ButtonGroup grupoHerramientas = new ButtonGroup();
+    private final PanelHerramientas herramientas = new PanelHerramientas();
+    private final BarraEstado estado = new BarraEstado();
 
-    /**
-     * Creates new form VentanaPrincipal
-     */
+    private Color colorActual = Color.WHITE;
+    private Color colorAnterior = Color.WHITE;
+
+    private final GestorColor gestorColor = new GestorColor(panelDeDibujo);
+    private JButton jButton1;
+    private JButton jButton2;
+    private JButton jButton3;
+    private JButton jButton4;
+    private JButton jButton5;
+
+    private void cambiarColor(Color nuevoColor) {
+        gestorColor.cambiarColor(nuevoColor);
+
+        colorActual = gestorColor.getColorActual();
+        colorAnterior = gestorColor.getColorAnterior();
+
+        panelColorActual1.setBackground(colorActual);
+        panelColorAnterior1.setBackground(colorAnterior);
+
+        estado.setColorActivo(colorActual);
+    }
+
     public VentanaPrincipal() {
         initComponents();
 
-        add(panelDeDibujo, BorderLayout.CENTER);
+        setIconImage(new javax.swing.ImageIcon(
+                getClass().getResource("/imagenes/logo.png")
+        ).getImage());
 
-        btnTrazo.setFocusPainted(false);
-        btnLinea.setFocusPainted(false);
-        btnRectangulo.setFocusPainted(false);
-        chkRelleno.setFocusPainted(false);
-        btnLimpiar.setFocusPainted(false);
-        //Agrupacion de botones
-        javax.swing.ButtonGroup grupoHerramientas = new javax.swing.ButtonGroup();
-        grupoHerramientas.add(btnTrazo);
-        grupoHerramientas.add(btnLinea);
-        grupoHerramientas.add(btnRectangulo);
-
-        // Trazo seleccionado por defecto al abrir
-        btnTrazo.setSelected(true);
-
-        // lógica (Listeners)
-        btnTrazo.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.TRAZO));
-        btnLinea.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.LINEA));
-        btnRectangulo.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.RECTANGULO));
-
-        chkRelleno.addActionListener(e -> panelDeDibujo.setRellenarFigura(chkRelleno.isSelected()));
-
-        btnLimpiar.addActionListener(e -> panelDeDibujo.Limpiar());
-
-        sliderGrosor.addChangeListener(e -> {
-            int grosorSeleccionado = sliderGrosor.getValue();
-            panelDeDibujo.setGrosorActual(grosorSeleccionado);
+        btnEnviarAtras.setIcon(new IconoEnviarAtras());
+        btnEnviarAtras.setToolTipText("Enviar atrás");
+        btnEnviarAtras.setFocusPainted(false);
+        btnEnviarAtras.addActionListener(e -> {
+            if (panelDeDibujo != null) {
+                panelDeDibujo.enviarAtras();
+                herramientas.actualizarCapaBorrador();
+            }
+        });
+        btnTraerAdelante.setIcon(new IconoTraerAdelante());
+        btnTraerAdelante.setToolTipText("Traer adelante");
+        btnTraerAdelante.setFocusPainted(false);
+        btnTraerAdelante.addActionListener(e -> {
+            if (panelDeDibujo != null) {
+                panelDeDibujo.traerAdelante();
+                herramientas.actualizarCapaBorrador();
+            }
         });
 
+        // Botones de la paleta de colores
+        btnNegro.addActionListener(e -> cambiarColor(btnNegro.getBackground()));
+        btnGris.addActionListener(e -> cambiarColor(btnGris.getBackground()));
+        btnRojo.addActionListener(e -> cambiarColor(btnRojo.getBackground()));
+        btnNaranja.addActionListener(e -> cambiarColor(btnNaranja.getBackground()));
+        btnAmarillo.addActionListener(e -> cambiarColor(btnAmarillo.getBackground()));
+        btnVerde.addActionListener(e -> cambiarColor(btnVerde.getBackground()));
+        btnAzul.addActionListener(e -> cambiarColor(btnAzul.getBackground()));
+        btnPurpura.addActionListener(e -> cambiarColor(btnPurpura.getBackground()));
+        btnMarron.addActionListener(e -> cambiarColor(btnMarron.getBackground()));
+        btnBlanco.addActionListener(e -> cambiarColor(btnBlanco.getBackground()));
+        btnGrisClaro.addActionListener(e -> cambiarColor(btnGrisClaro.getBackground()));
+        btnRosa.addActionListener(e -> cambiarColor(btnRosa.getBackground()));
+        btnSelectorColor.addActionListener(e -> cambiarColor(btnSelectorColor.getBackground()));
+        btnAmarilloClaro.addActionListener(e -> cambiarColor(btnAmarilloClaro.getBackground()));
+        btnLima.addActionListener(e -> cambiarColor(btnLima.getBackground()));
+        btnCeleste.addActionListener(e -> cambiarColor(btnCeleste.getBackground()));
+        btnLavanda.addActionListener(e -> cambiarColor(btnLavanda.getBackground()));
+        btnMarronClaro.addActionListener(e -> cambiarColor(btnMarronClaro.getBackground()));
+        gestorColor.conectarCuadros(panelColorActual1, panelColorAnterior1);
+        panelColorActual1.setBorder(javax.swing.BorderFactory.createLineBorder(Color.GRAY, 2));
+        panelColorAnterior1.setBackground(colorAnterior);
+
+        btnSelectorColores.addActionListener(e -> {
+            if (gestorColor.abrirSelector(this)) {
+                // Sincronizar los colores
+                colorActual = gestorColor.getColorActual();
+                colorAnterior = gestorColor.getColorAnterior();
+
+                // Actualizar los dos cuadros
+                panelColorActual1.setBackground(colorActual);
+                panelColorAnterior1.setBackground(colorAnterior);
+
+                // Actualizar el botón del selector
+                btnSelectorColor.setBackground(colorActual);
+
+                // Actualizar la barra de estado
+                estado.setColorActivo(colorActual);
+            }
+        });
+        // Relleno: afecta a la figura seleccionada y a las nuevas
+        jCheckBox1.setFocusPainted(false);
+        jCheckBox1.addActionListener(e -> {
+            panelDeDibujo.setRellenarFigura(jCheckBox1.isSelected());
+            herramientas.actualizarCapaBorrador();
+        });
+        panelDeDibujo.setRellenarFigura(jCheckBox1.isSelected());
+        // Relleno las figuras NUEVAS se dibujan con o sin relleno
+        jCheckBox1.setFocusPainted(false);
+        jCheckBox1.addActionListener(e -> panelDeDibujo.setRellenarFigura(jCheckBox1.isSelected()));
+        panelDeDibujo.setRellenarFigura(jCheckBox1.isSelected());   // que empiece igual que el checkbox (sin marcar)
+
+        grupoHerramientas.add(herramientas.btnLapiz);
+        grupoHerramientas.add(herramientas.btnBorrador);
+
+        jMenuBar1.add(herramientas.btnGuardar, 3);
+        jMenuBar1.add(herramientas.btnDeshacer, 4);
+        jMenuBar1.add(herramientas.btnRehacer, 5);
+        jMenuBar1.add(herramientas.btnLimpiar, 6);
+
+        ZonaLienzo.setLayout(new BorderLayout());
+
+        zonaGrosor.setPreferredSize(new Dimension(90, 100));
+        zonaGrosor.add(herramientas.getPanelGrosor(), BorderLayout.CENTER);
+
+        ZonaLienzo.add(zonaGrosor, BorderLayout.WEST);
+        ZonaLienzo.add(contenedorLienzo, BorderLayout.CENTER);
+        herramientas.conectar(panelDeDibujo);
+        panelDeDibujo.setGrosorActual(herramientas.sliderGrosor.getValue());
+
+        PanelFiguras figuras = new PanelFiguras(panelDeDibujo, grupoHerramientas);
+        zonaFiguras.setLayout(new java.awt.BorderLayout());
+        zonaFiguras.add(figuras, java.awt.BorderLayout.CENTER);
+
+        servicioNuevoDocumento = new ServicioNuevoDocumento(panelDeDibujo);
+
+        btnLapiz.addActionListener(e -> herramientas.activarLapiz());
+        btnBorra.addActionListener(e -> herramientas.activarBorrador());
+
+        btnOvalo.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.OVALO));
+        btnCirculo.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.CIRCULO));
+        btnRombo.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.ROMBO));
+        btnPentagono.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.PENTAGONO));
+        btnCorazon.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.CORAZON));
+        btnFlecha.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.FLECHA));
+        btnHexagono.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.HEXAGONO));
+        btnEstrella.addActionListener(e -> panelDeDibujo.setTipoActual(PanelDeDibujo.TipoFigura.ESTRELLA));
+
+        herramientas.btnLapiz.setSelected(true);
+
+        // Establecemos un tamaño base de respaldo en caso de que el usuario restaure la ventana
+        setMinimumSize(new Dimension(980, 420));
+        setSize(1000, 700);
+
+        herramientas.instalarMenuArchivo(jMenu1, jMenuItem2, jMenuItem1,
+                panelDeDibujo, contenedorLienzo, this);
+
+        panelDeDibujo.setBackground(java.awt.Color.WHITE);
+
+        getContentPane().remove(jPanel1);
+        getContentPane().add(estado, BorderLayout.PAGE_END);
+
+        // Sincronizar herramienta activa con BarraEstado (Lápiz, Borrador y Figuras)
+        estado.setHerramientaActiva("Lápiz");
+
+        btnLapiz.addActionListener(e -> estado.setHerramientaActiva("Lápiz"));
+        btnBorra.addActionListener(e -> estado.setHerramientaActiva("Borrador"));
+        herramientas.btnLapiz.addActionListener(e -> estado.setHerramientaActiva("Lápiz"));
+        herramientas.btnBorrador.addActionListener(e -> estado.setHerramientaActiva("Borrador"));
+
+        for (java.awt.Component comp : figuras.getComponents()) {
+            if (comp instanceof JToggleButton) {
+                JToggleButton btn = (JToggleButton) comp;
+                btn.addActionListener(e -> estado.setHerramientaActiva(btn.getText()));
+            }
+        }
+
         setLocationRelativeTo(null);
+        // Maximizamos la ventana al tamaño completo de la pantalla del dispositivo al iniciar
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
+    }
+
+    private static class IconoEnviarAtras implements javax.swing.Icon {
+
+        @Override
+        public int getIconWidth() {
+            return 20;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 20;
+        }
+
+        @Override
+        public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.translate(x, y);
+
+            // Cuadro de atrás (azul)
+            g2.setColor(new java.awt.Color(0x3F7FC1));
+            g2.fillRoundRect(7, 7, 10, 10, 3, 3);
+            g2.setColor(new java.awt.Color(0x285685));
+            g2.setStroke(new java.awt.BasicStroke(1.2f));
+            g2.drawRoundRect(7, 7, 10, 10, 3, 3);
+
+            // Cuadro de adelante (blanco)
+            g2.setColor(java.awt.Color.WHITE);
+            g2.fillRoundRect(2, 2, 10, 10, 3, 3);
+            g2.setColor(java.awt.Color.DARK_GRAY);
+            g2.drawRoundRect(2, 2, 10, 10, 3, 3);
+
+            // Flecha indicando enviar atrás
+            g2.setColor(new java.awt.Color(0xD9534F));
+            g2.setStroke(new java.awt.BasicStroke(1.5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+            g2.drawLine(12, 12, 16, 16);
+            g2.drawLine(13, 16, 16, 16);
+            g2.drawLine(16, 13, 16, 16);
+
+            g2.dispose();
+        }
+    }
+
+    private static class IconoTraerAdelante implements javax.swing.Icon {
+
+        @Override
+        public int getIconWidth() {
+            return 20;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 20;
+        }
+
+        @Override
+        public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.translate(x, y);
+
+            // Cuadro de atrás (blanco/gris)
+            g2.setColor(java.awt.Color.WHITE);
+            g2.fillRoundRect(7, 7, 10, 10, 3, 3);
+            g2.setColor(java.awt.Color.DARK_GRAY);
+            g2.setStroke(new java.awt.BasicStroke(1.2f));
+            g2.drawRoundRect(7, 7, 10, 10, 3, 3);
+
+            // Cuadro de adelante (azul, el que sube al frente)
+            g2.setColor(new java.awt.Color(0x3F7FC1));
+            g2.fillRoundRect(2, 2, 10, 10, 3, 3);
+            g2.setColor(new java.awt.Color(0x285685));
+            g2.drawRoundRect(2, 2, 10, 10, 3, 3);
+
+            // Flecha verde indicando subir hacia adelante
+            g2.setColor(new java.awt.Color(0x28A745));
+            g2.setStroke(new java.awt.BasicStroke(1.5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+            g2.drawLine(8, 8, 4, 4);
+            g2.drawLine(4, 4, 7, 4);
+            g2.drawLine(4, 4, 4, 7);
+
+            g2.dispose();
+        }
     }
 
     /**
@@ -65,31 +294,79 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPanel1 = new javax.swing.JPanel();
-        btnTrazo = new javax.swing.JToggleButton();
-        btnLinea = new javax.swing.JToggleButton();
-        btnRectangulo = new javax.swing.JToggleButton();
-        chkRelleno = new javax.swing.JCheckBox();
-        btnDeshacer2 = new javax.swing.JButton();
-        btnRehacer2 = new javax.swing.JButton();
-        btnLimpiar = new javax.swing.JToggleButton();
+        jMenuBar2 = new javax.swing.JMenuBar();
+        jMenu4 = new javax.swing.JMenu();
+        jMenu5 = new javax.swing.JMenu();
+        PanelCinta = new javax.swing.JPanel();
+        zonaHerramientas = new javax.swing.JPanel();
+        btnBorra = new javax.swing.JButton();
+        btnLapiz = new javax.swing.JButton();
+        jSeparador1 = new javax.swing.JSeparator();
+        PanelCentral = new javax.swing.JPanel();
+        zonaFiguras = new javax.swing.JPanel();
+        jSeparador2 = new javax.swing.JSeparator();
+        zonaEstadoFiguras = new javax.swing.JPanel();
+        jCheckBox1 = new javax.swing.JCheckBox();
+        jSeparador3 = new javax.swing.JSeparator();
+        jSeparador4 = new javax.swing.JSeparator();
+        btnEnviarAtras = new javax.swing.JButton();
+        btnTraerAdelante = new javax.swing.JButton();
+        panelDerecho = new javax.swing.JPanel();
+        zonaEstadoColor = new javax.swing.JPanel();
+        panelColorActual = new javax.swing.JPanel();
+        panelColorAnterior = new javax.swing.JPanel();
+        zonaColores = new javax.swing.JPanel();
+        panelBotones = new javax.swing.JPanel();
+        btnNegro = new javax.swing.JButton();
+        btnGris = new javax.swing.JButton();
+        btnRojo = new javax.swing.JButton();
+        btnNaranja = new javax.swing.JButton();
+        btnAmarillo = new javax.swing.JButton();
+        btnVerde = new javax.swing.JButton();
+        btnAzul = new javax.swing.JButton();
+        btnPurpura = new javax.swing.JButton();
+        btnMarron = new javax.swing.JButton();
+        btnBlanco = new javax.swing.JButton();
+        btnGrisClaro = new javax.swing.JButton();
+        btnRosa = new javax.swing.JButton();
+        btnDorado1 = new javax.swing.JButton();
+        btnAmarilloClaro = new javax.swing.JButton();
+        btnLima = new javax.swing.JButton();
+        btnCeleste = new javax.swing.JButton();
+        btnLavanda = new javax.swing.JButton();
+        btnMarronClaro = new javax.swing.JButton();
+        jButton21 = new javax.swing.JButton();
+        jSeparador5 = new javax.swing.JSeparator();
         jPanel2 = new javax.swing.JPanel();
-        sliderGrosor = new javax.swing.JSlider();
+        btnSelectorColores = new javax.swing.JButton();
+        btnSelectorColor = new javax.swing.JButton();
+        zonaEstadoColor1 = new javax.swing.JPanel();
+        panelColorActual1 = new javax.swing.JPanel();
+        panelColorAnterior1 = new javax.swing.JPanel();
+        ZonaLienzo = new javax.swing.JPanel();
+        zonaGrosor = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel4 = new javax.swing.JLabel();
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenu1 = new javax.swing.JMenu();
         jMenuItem1 = new javax.swing.JMenuItem();
+        jMenuItem2 = new javax.swing.JMenuItem();
         jMenu2 = new javax.swing.JMenu();
         btnDeshacer1 = new javax.swing.JMenuItem();
         btnRehacer1 = new javax.swing.JMenuItem();
         jMenu3 = new javax.swing.JMenu();
 
+        jMenu4.setText("File");
+        jMenuBar2.add(jMenu4);
+
+        jMenu5.setText("Edit");
+        jMenuBar2.add(jMenu5);
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Sin Nombre - Paint");
+        setTitle("Paint");
         setFont(new java.awt.Font("Arial", 3, 12)); // NOI18N
-<<<<<<< Updated upstream
-=======
         setMinimumSize(new java.awt.Dimension(915, 420));
->>>>>>> Stashed changes
+        setPreferredSize(new java.awt.Dimension(910, 420));
         setSize(new java.awt.Dimension(0, 0));
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -97,58 +374,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             }
         });
 
-<<<<<<< Updated upstream
-        jPanel1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
-
-        btnTrazo.setText("Trazo");
-        btnTrazo.addActionListener(this::btnTrazoActionPerformed);
-        jPanel1.add(btnTrazo);
-
-        btnLinea.setText("Linea");
-        jPanel1.add(btnLinea);
-
-        btnRectangulo.setText("Rectangulo");
-        jPanel1.add(btnRectangulo);
-
-        chkRelleno.setText("Relleno");
-        jPanel1.add(chkRelleno);
-
-        btnDeshacer2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/deshacer32x32.png"))); // NOI18N
-        btnDeshacer2.setFocusable(false);
-        btnDeshacer2.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnDeshacer2.setPreferredSize(new java.awt.Dimension(40, 40));
-        btnDeshacer2.addActionListener(this::btnDeshacer2ActionPerformed);
-        jPanel1.add(btnDeshacer2);
-
-        btnRehacer2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/iconos/rehacer32x32.png"))); // NOI18N
-        btnRehacer2.setFocusable(false);
-        btnRehacer2.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnRehacer2.setPreferredSize(new java.awt.Dimension(40, 40));
-        btnRehacer2.addActionListener(this::btnRehacer2ActionPerformed);
-        jPanel1.add(btnRehacer2);
-
-        btnLimpiar.setText("Limpiar");
-        jPanel1.add(btnLimpiar);
-
-        getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_START);
-
-        jPanel2.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        jPanel2.setLayout(new java.awt.BorderLayout());
-
-        sliderGrosor.setMaximum(50);
-        sliderGrosor.setMinimum(1);
-        sliderGrosor.setOrientation(javax.swing.JSlider.VERTICAL);
-        sliderGrosor.setToolTipText("");
-        sliderGrosor.setValue(3);
-        sliderGrosor.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                sliderGrosorMouseClicked(evt);
-            }
-        });
-        jPanel2.add(sliderGrosor, java.awt.BorderLayout.LINE_START);
-
-        getContentPane().add(jPanel2, java.awt.BorderLayout.LINE_START);
-=======
         PanelCinta.setBackground(new java.awt.Color(255, 255, 255));
         PanelCinta.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         PanelCinta.setLayout(new java.awt.BorderLayout());
@@ -156,11 +381,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         zonaHerramientas.setBackground(new java.awt.Color(255, 255, 255));
         zonaHerramientas.setPreferredSize(new java.awt.Dimension(250, 100));
 
-        btnBorra.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/borrador.png"))); // NOI18N
+        btnBorra.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/Borrador32.jpeg"))); // NOI18N
         btnBorra.setToolTipText("Borrador");
         btnBorra.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
 
-        btnLapiz.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/lapiz.png"))); // NOI18N
+        btnLapiz.setIcon(new javax.swing.ImageIcon(getClass().getResource("/cursores/lapiz32x32.png"))); // NOI18N
         btnLapiz.setToolTipText("Lapiz");
         btnLapiz.setAutoscrolls(true);
         btnLapiz.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -174,11 +399,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         zonaHerramientasLayout.setHorizontalGroup(
             zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(zonaHerramientasLayout.createSequentialGroup()
-                .addGap(44, 44, 44)
-                .addComponent(btnLapiz, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 66, Short.MAX_VALUE)
-                .addComponent(btnBorra, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(48, 48, 48)
+                .addGap(47, 47, 47)
+                .addComponent(btnLapiz, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 55, Short.MAX_VALUE)
+                .addComponent(btnBorra, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(38, 38, 38)
                 .addComponent(jSeparador1, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -186,9 +411,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jSeparador1)
             .addGroup(zonaHerramientasLayout.createSequentialGroup()
-                .addGap(41, 41, 41)
+                .addGap(33, 33, 33)
                 .addGroup(zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(btnLapiz, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                    .addComponent(btnLapiz, javax.swing.GroupLayout.DEFAULT_SIZE, 46, Short.MAX_VALUE)
                     .addComponent(btnBorra, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(51, Short.MAX_VALUE))
         );
@@ -211,6 +436,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         zonaEstadoFiguras.setBackground(new java.awt.Color(255, 255, 255));
 
         jCheckBox1.setText("Relleno");
+        jCheckBox1.setToolTipText("Rellenar");
 
         jSeparador3.setOrientation(javax.swing.SwingConstants.VERTICAL);
         jSeparador3.setBorder(javax.swing.BorderFactory.createEtchedBorder());
@@ -230,15 +456,15 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, zonaEstadoFigurasLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jSeparador3, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
-                        .addGap(0, 15, Short.MAX_VALUE)
-                        .addComponent(jCheckBox1))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
                         .addComponent(btnEnviarAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)))
+                        .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 28, Short.MAX_VALUE))
+                    .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
+                        .addComponent(jCheckBox1)
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparador4, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -472,8 +698,12 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         zonaEstadoColor1.setPreferredSize(new java.awt.Dimension(100, 90));
 
         panelColorActual1.setBackground(new java.awt.Color(0, 0, 0));
+        panelColorActual1.setToolTipText("Color Actual");
         panelColorActual1.setPreferredSize(new java.awt.Dimension(35, 35));
 
+        panelColorAnterior1.setBackground(new java.awt.Color(0, 0, 0));
+        panelColorAnterior1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        panelColorAnterior1.setToolTipText("Color Anterior");
         panelColorAnterior1.setPreferredSize(new java.awt.Dimension(35, 35));
 
         javax.swing.GroupLayout zonaEstadoColor1Layout = new javax.swing.GroupLayout(zonaEstadoColor1);
@@ -515,13 +745,16 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_END);
 
         jMenuBar1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
->>>>>>> Stashed changes
 
         jMenu1.setText("Archivo");
 
         jMenuItem1.setText("Salir");
         jMenuItem1.addActionListener(this::jMenuItem1ActionPerformed);
         jMenu1.add(jMenuItem1);
+
+        jMenuItem2.setText("Nuevo");
+        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
+        jMenu1.add(jMenuItem2);
 
         jMenuBar1.add(jMenu1);
 
@@ -547,17 +780,27 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         setJMenuBar(jMenuBar1);
 
-        setBounds(0, 0, 573, 428);
+        setBounds(0, 0, 887, 393);
     }// </editor-fold>//GEN-END:initComponents
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
-        System.exit(0x0);
-        // TODO add your handling code here:
+        int opcion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de que desea salir? Se perderán los cambios no guardados.",
+                "Confirmar salida",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (opcion == JOptionPane.YES_OPTION) {
+            System.exit(0);
+        }
     }//GEN-LAST:event_jMenuItem1ActionPerformed
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         // TODO add your handling code here:
     }//GEN-LAST:event_formWindowClosing
+
 
     private void btnTrazoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTrazoActionPerformed
         // TODO add your handling code here:
@@ -566,11 +809,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private void btnDeshacer1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeshacer1ActionPerformed
         herramientas.btnDeshacer.doClick();
     }//GEN-LAST:event_btnDeshacer1ActionPerformed
-<<<<<<< Updated upstream
-    }
-=======
 
->>>>>>> Stashed changes
     private void btnDeshacer2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeshacer2ActionPerformed
         herramientas.btnDeshacer.doClick();
     }//GEN-LAST:event_btnDeshacer2ActionPerformed
@@ -587,8 +826,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_sliderGrosorMouseClicked
 
-<<<<<<< Updated upstream
-=======
     private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
         // TODO add your handling code here:
         servicioNuevoDocumento.nuevoDocumento();
@@ -610,7 +847,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jMenu2ActionPerformed
 
->>>>>>> Stashed changes
     /**
      * @param args the command line arguments
      */
@@ -637,22 +873,67 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel PanelCentral;
+    private javax.swing.JPanel PanelCinta;
+    private javax.swing.JPanel ZonaLienzo;
+    private javax.swing.JButton btnAmarillo;
+    private javax.swing.JButton btnAmarilloClaro;
+    private javax.swing.JButton btnAzul;
+    private javax.swing.JButton btnBlanco;
+    private javax.swing.JButton btnBorra;
+    private javax.swing.JButton btnCeleste;
     private javax.swing.JMenuItem btnDeshacer1;
-    private javax.swing.JButton btnDeshacer2;
-    private javax.swing.JToggleButton btnLimpiar;
-    private javax.swing.JToggleButton btnLinea;
-    private javax.swing.JToggleButton btnRectangulo;
+    private javax.swing.JButton btnDorado1;
+    private javax.swing.JButton btnEnviarAtras;
+    private javax.swing.JButton btnGris;
+    private javax.swing.JButton btnGrisClaro;
+    private javax.swing.JButton btnLapiz;
+    private javax.swing.JButton btnLavanda;
+    private javax.swing.JButton btnLima;
+    private javax.swing.JButton btnMarron;
+    private javax.swing.JButton btnMarronClaro;
+    private javax.swing.JButton btnNaranja;
+    private javax.swing.JButton btnNegro;
+    private javax.swing.JButton btnPurpura;
     private javax.swing.JMenuItem btnRehacer1;
-    private javax.swing.JButton btnRehacer2;
-    private javax.swing.JToggleButton btnTrazo;
-    private javax.swing.JCheckBox chkRelleno;
+    private javax.swing.JButton btnRojo;
+    private javax.swing.JButton btnRosa;
+    private javax.swing.JButton btnSelectorColor;
+    private javax.swing.JButton btnSelectorColores;
+    private javax.swing.JButton btnTraerAdelante;
+    private javax.swing.JButton btnVerde;
+    private javax.swing.JButton jButton21;
+    private javax.swing.JCheckBox jCheckBox1;
+    private javax.swing.JLabel jLabel4;
     private javax.swing.JMenu jMenu1;
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenu jMenu3;
+    private javax.swing.JMenu jMenu4;
+    private javax.swing.JMenu jMenu5;
     private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JMenuBar jMenuBar2;
     private javax.swing.JMenuItem jMenuItem1;
+    private javax.swing.JMenuItem jMenuItem2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JSlider sliderGrosor;
+    private javax.swing.JSeparator jSeparador1;
+    private javax.swing.JSeparator jSeparador2;
+    private javax.swing.JSeparator jSeparador3;
+    private javax.swing.JSeparator jSeparador4;
+    private javax.swing.JSeparator jSeparador5;
+    private javax.swing.JPanel panelBotones;
+    private javax.swing.JPanel panelColorActual;
+    private javax.swing.JPanel panelColorActual1;
+    private javax.swing.JPanel panelColorAnterior;
+    private javax.swing.JPanel panelColorAnterior1;
+    private javax.swing.JPanel panelDerecho;
+    private javax.swing.JPanel zonaColores;
+    private javax.swing.JPanel zonaEstadoColor;
+    private javax.swing.JPanel zonaEstadoColor1;
+    private javax.swing.JPanel zonaEstadoFiguras;
+    private javax.swing.JPanel zonaFiguras;
+    private javax.swing.JPanel zonaGrosor;
+    private javax.swing.JPanel zonaHerramientas;
     // End of variables declaration//GEN-END:variables
+
 }
