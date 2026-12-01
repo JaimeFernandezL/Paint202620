@@ -40,6 +40,7 @@ import java.net.URL;
 import javax.swing.ImageIcon;
 import java.util.Stack;
 
+
 /**
 - Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
 - etiqueta del grupo abajo. Responsable: Juana (Equipo 3). Los iconos se
@@ -278,6 +279,7 @@ public class PanelHerramientas extends JPanel {
                 new Point(2, 29),
                 "Lapiz"
         );
+        lienzo.setCursorHerramienta(cursorLapiz);
         lienzo.setCursor(cursorLapiz);
     }
 

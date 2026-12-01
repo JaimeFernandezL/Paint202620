@@ -62,6 +62,18 @@ public class PanelDeDibujo extends JPanel {
     private java.awt.image.BufferedImage imagenFondo = null;
     private Color colorActual = Color.BLACK;
     private Runnable alCrearFigura;
+    // Nuevo campo: cursor de la herramienta activa (cruz, lápiz, etc.)
+    private Cursor cursorHerramienta = Cursor.getDefaultCursor();
+
+    public void setCursorHerramienta(Cursor c) {
+        if (c != null) {
+            this.cursorHerramienta = c;
+            // Si no hay figura seleccionada, aplicar ya
+            if (figuraSeleccionada == null) {
+                setCursor(c);
+            }
+        }
+    }
 
     public PanelDeDibujo() {
         setBackground(Color.WHITE);
@@ -88,7 +100,7 @@ public class PanelDeDibujo extends JPanel {
                 // 2. Si hizo clic fuera, deseleccionamos la figura anterior y creamos una nueva
                 figuraSeleccionada = null;
                 nodoArrastrado = -1;
-
+                
                 switch (tipoActual) {
                     case LINEA:
                         figuraActual = new Linea(p);
@@ -191,8 +203,9 @@ public class PanelDeDibujo extends JPanel {
 
             @Override
             public void mouseMoved(MouseEvent e) {
+                // Si no hay figura seleccionada, NO tocar el cursor:
+                // lo controla PanelFiguras (cursorCruz) o PanelHerramientas (lápiz)
                 if (figuraSeleccionada == null) {
-                    setCursor(Cursor.getDefaultCursor());
                     return;
                 }
                 int nodo = detectarNodo(e.getPoint(), figuraSeleccionada.getBounds());
@@ -209,7 +222,7 @@ public class PanelDeDibujo extends JPanel {
                         setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
                         break;
                     default:
-                        setCursor(Cursor.getDefaultCursor());
+                        setCursor(cursorHerramienta);   //  NO DEFAULT_CURSOR!!!!!!
                         break;
                 }
             }
@@ -254,7 +267,7 @@ public class PanelDeDibujo extends JPanel {
     public void deseleccionarFigura() {
         this.figuraSeleccionada = null;
         this.nodoArrastrado = -1;
-        setCursor(Cursor.getDefaultCursor());
+        setCursor(cursorHerramienta);
         repaint();
     }
 

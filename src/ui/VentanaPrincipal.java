@@ -97,7 +97,7 @@ public class VentanaPrincipal extends JFrame {
         btnLavanda.addActionListener(e -> cambiarColor(btnLavanda.getBackground()));
         btnMarronClaro.addActionListener(e -> cambiarColor(btnMarronClaro.getBackground()));
         gestorColor.conectarCuadros(panelColorActual1, panelColorAnterior1);
-        panelColorActual1.setBackground(colorActual);
+        panelColorActual1.setBorder(javax.swing.BorderFactory.createLineBorder(Color.GRAY, 2));
         panelColorAnterior1.setBackground(colorAnterior);
 
         btnSelectorColores.addActionListener(e -> {
@@ -139,7 +139,7 @@ public class VentanaPrincipal extends JFrame {
 
         ZonaLienzo.setLayout(new BorderLayout());
 
-        zonaGrosor.setPreferredSize(new Dimension(75, 100));
+        zonaGrosor.setPreferredSize(new Dimension(90, 100));
         zonaGrosor.add(herramientas.getPanelGrosor(), BorderLayout.CENTER);
 
         ZonaLienzo.add(zonaGrosor, BorderLayout.WEST);
@@ -168,7 +168,7 @@ public class VentanaPrincipal extends JFrame {
         herramientas.btnLapiz.setSelected(true);
 
         // Establecemos un tamaño base de respaldo en caso de que el usuario restaure la ventana
-        setMinimumSize(new Dimension(900, 600));
+        setMinimumSize(new Dimension(980, 420));
         setSize(1000, 700);
 
         herramientas.instalarMenuArchivo(jMenu1, jMenuItem2, jMenuItem1,
@@ -180,9 +180,6 @@ public class VentanaPrincipal extends JFrame {
         getContentPane().add(estado, BorderLayout.PAGE_END);
 
         // Sincronizar herramienta activa con BarraEstado (Lápiz, Borrador y Figuras)
-        estado.setHerramientaActiva("Lápiz");
-        btnLapiz.addActionListener(e -> estado.setHerramientaActiva("Lápiz"));
-        btnBorra.addActionListener(e -> estado.setHerramientaActiva("Borrador"));
         estado.setHerramientaActiva("Lápiz");
 
         btnLapiz.addActionListener(e -> estado.setHerramientaActiva("Lápiz"));
@@ -384,11 +381,11 @@ public class VentanaPrincipal extends JFrame {
         zonaHerramientas.setBackground(new java.awt.Color(255, 255, 255));
         zonaHerramientas.setPreferredSize(new java.awt.Dimension(250, 100));
 
-        btnBorra.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/borrador.png"))); // NOI18N
+        btnBorra.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/Borrador32.jpeg"))); // NOI18N
         btnBorra.setToolTipText("Borrador");
         btnBorra.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
 
-        btnLapiz.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/lapiz.png"))); // NOI18N
+        btnLapiz.setIcon(new javax.swing.ImageIcon(getClass().getResource("/cursores/lapiz32x32.png"))); // NOI18N
         btnLapiz.setToolTipText("Lapiz");
         btnLapiz.setAutoscrolls(true);
         btnLapiz.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -402,11 +399,11 @@ public class VentanaPrincipal extends JFrame {
         zonaHerramientasLayout.setHorizontalGroup(
             zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(zonaHerramientasLayout.createSequentialGroup()
-                .addGap(44, 44, 44)
-                .addComponent(btnLapiz, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 66, Short.MAX_VALUE)
-                .addComponent(btnBorra, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(48, 48, 48)
+                .addGap(47, 47, 47)
+                .addComponent(btnLapiz, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 55, Short.MAX_VALUE)
+                .addComponent(btnBorra, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(38, 38, 38)
                 .addComponent(jSeparador1, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -414,9 +411,9 @@ public class VentanaPrincipal extends JFrame {
             zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jSeparador1)
             .addGroup(zonaHerramientasLayout.createSequentialGroup()
-                .addGap(41, 41, 41)
+                .addGap(33, 33, 33)
                 .addGroup(zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(btnLapiz, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                    .addComponent(btnLapiz, javax.swing.GroupLayout.DEFAULT_SIZE, 46, Short.MAX_VALUE)
                     .addComponent(btnBorra, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(51, Short.MAX_VALUE))
         );
@@ -439,6 +436,7 @@ public class VentanaPrincipal extends JFrame {
         zonaEstadoFiguras.setBackground(new java.awt.Color(255, 255, 255));
 
         jCheckBox1.setText("Relleno");
+        jCheckBox1.setToolTipText("Rellenar");
 
         jSeparador3.setOrientation(javax.swing.SwingConstants.VERTICAL);
         jSeparador3.setBorder(javax.swing.BorderFactory.createEtchedBorder());
@@ -458,15 +456,15 @@ public class VentanaPrincipal extends JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, zonaEstadoFigurasLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jSeparador3, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
-                        .addGap(0, 15, Short.MAX_VALUE)
-                        .addComponent(jCheckBox1))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
                         .addComponent(btnEnviarAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)))
+                        .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 28, Short.MAX_VALUE))
+                    .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
+                        .addComponent(jCheckBox1)
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jSeparador4, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -582,7 +580,6 @@ public class VentanaPrincipal extends JFrame {
         btnMarron.setPreferredSize(new java.awt.Dimension(25, 25));
         panelBotones.add(btnMarron);
 
-        btnBlanco.setBackground(null);
         btnBlanco.setToolTipText("Blanco");
         btnBlanco.setPreferredSize(new java.awt.Dimension(25, 25));
         panelBotones.add(btnBlanco);
@@ -633,13 +630,9 @@ public class VentanaPrincipal extends JFrame {
         jSeparador5.setOrientation(javax.swing.SwingConstants.VERTICAL);
         jSeparador5.setBorder(javax.swing.BorderFactory.createEtchedBorder());
 
-        jPanel2.setBackground(null);
         jPanel2.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        jPanel2.setForeground(null);
         jPanel2.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
 
-        btnSelectorColores.setBackground(null);
-        btnSelectorColores.setForeground(null);
         btnSelectorColores.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/selector-de-color_1.png"))); // NOI18N
         btnSelectorColores.setToolTipText("Selector de colores");
         btnSelectorColores.setBorder(null);
@@ -705,11 +698,12 @@ public class VentanaPrincipal extends JFrame {
         zonaEstadoColor1.setPreferredSize(new java.awt.Dimension(100, 90));
 
         panelColorActual1.setBackground(new java.awt.Color(0, 0, 0));
-        panelColorActual1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        panelColorActual1.setToolTipText("Color Actual");
         panelColorActual1.setPreferredSize(new java.awt.Dimension(35, 35));
 
-        panelColorAnterior1.setBackground(null);
-        panelColorAnterior1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        panelColorAnterior1.setBackground(new java.awt.Color(0, 0, 0));
+        panelColorAnterior1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        panelColorAnterior1.setToolTipText("Color Anterior");
         panelColorAnterior1.setPreferredSize(new java.awt.Dimension(35, 35));
 
         javax.swing.GroupLayout zonaEstadoColor1Layout = new javax.swing.GroupLayout(zonaEstadoColor1);
@@ -804,31 +798,6 @@ public class VentanaPrincipal extends JFrame {
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         // TODO add your handling code here:
-        int respuesta = JOptionPane.showConfirmDialog(
-                this,
-                "¿Deseas guardar antes de cerrar?",
-                "Cerrar Paint",
-                JOptionPane.YES_NO_CANCEL_OPTION,
-                JOptionPane.WARNING_MESSAGE
-        );
-
-        if (respuesta == JOptionPane.CANCEL_OPTION
-                || respuesta == JOptionPane.CLOSED_OPTION) {
-            setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-            return;
-        }
-
-        if (respuesta == JOptionPane.YES_OPTION) {
-            boolean guardado = new ServicioGuardarImagen()
-                    .guardarImagen(panelDeDibujo, this);
-
-            if (!guardado) {
-                setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-                return;
-            }
-        }
-
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }//GEN-LAST:event_formWindowClosing
 
 
