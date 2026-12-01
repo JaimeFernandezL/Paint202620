@@ -36,16 +36,18 @@ import java.util.ArrayList;
 import java.awt.Cursor;
 import java.awt.Point;
 import java.awt.Toolkit;
+import java.awt.geom.Area;
 import java.net.URL;
 import javax.swing.ImageIcon;
+import java.util.Map;
 import java.util.Stack;
-
+import figuras.Figura;
 
 /**
-- Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
-- etiqueta del grupo abajo. Responsable: Juana (Equipo 3). Los iconos se
-- dibujan con Java2D, no hacen falta archivos de imagen. La lógica real
-- (limpiar, borrador, grosor) la implementan los Equipos 1 y 5.
+ * Grupo "Herramientas" al estilo del Paint de Windows: iconos arriba y la
+ * etiqueta del grupo abajo. Responsable: Juana (Equipo 3). Los iconos se
+ * dibujan con Java2D, no hacen falta archivos de imagen. La lógica real
+ * (limpiar, borrador, grosor) la implementan los Equipos 1 y 5.
  */
 public class PanelHerramientas extends JPanel {
 
@@ -59,13 +61,9 @@ public class PanelHerramientas extends JPanel {
     public final JButton btnDeshacer = new JButton(new IconoDeshacer(false));
     public final JButton btnRehacer = new JButton(new IconoDeshacer(true));
 
-    private ArrayList<figuras.Figura> figurasAntesDeBorrar = null;
-    private boolean hayUnLimpiadoParaRehacer = false;
-    private BufferedImage imagenAntesDeBorrar = null;
-    private BufferedImage imagenParaRehacer = null;
-
-    private final Stack<String> historialDeshacer = new Stack<>();
-    private final Stack<String> historialRehacer = new Stack<>();
+    /** Historial unificado al estilo Paint: cada acción del lienzo es un paso. */
+    private final Stack<AccionHistorial> historialDeshacer = new Stack<>();
+    private final Stack<AccionHistorial> historialRehacer = new Stack<>();
 
     public final JSlider sliderGrosor = new JSlider(JSlider.VERTICAL, 1, 50, 3);
     public final JLabel lblGrosor = new JLabel("3", SwingConstants.CENTER);
@@ -74,6 +72,9 @@ public class PanelHerramientas extends JPanel {
     public final JSlider sliderOpacidad = new JSlider(JSlider.VERTICAL, 1, 100, 100);
     public final JLabel lblOpacidad = new JLabel("100%", SwingConstants.CENTER);
     private Borrador borrador;
+    private PanelDeDibujo lienzoConectado;
+    private ContenedorLienzo contenedorConectado;
+    private EstadoLienzo estadoAntesRedimension;
 
     public PanelHerramientas() {
         setLayout(new BorderLayout(0, 2));
@@ -137,12 +138,15 @@ public class PanelHerramientas extends JPanel {
     }
 
     public void conectar(PanelDeDibujo lienzo) {
+        this.lienzoConectado = lienzo;
+
         // Cursor inicial: lápiz
         Cursor cursorLapiz = crearCursor(
                 "/cursores/lapiz32x32.png",
                 new Point(2, 29),
                 "Lapiz"
         );
+        lienzo.setCursorHerramienta(cursorLapiz);
         lienzo.setCursor(cursorLapiz);
 
         // Acción del botón lápiz
@@ -156,74 +160,21 @@ public class PanelHerramientas extends JPanel {
 
         // Registrar cada figura/trazo nuevo en el historial unificado
         lienzo.setAlCrearFigura(() -> {
-            historialDeshacer.push("FIGURA");
-            historialRehacer.clear();
-            figurasAntesDeBorrar = null;
-            imagenAntesDeBorrar = null;
-            hayUnLimpiadoParaRehacer = false;
+            registrarAccion(AccionHistorial.figura(lienzo.getUltimaFigura()));
             if (borrador != null) {
                 borrador.repintar();
             }
         });
 
-        // Limpiar
+        // Limpiar (paso del historial, como en Paint)
         btnLimpiar.addActionListener(e -> {
-            figurasAntesDeBorrar = lienzo.obtenerCopiaFiguras();
-            imagenAntesDeBorrar = lienzo.getImagenFondo();
-            imagenParaRehacer = null;
-            hayUnLimpiadoParaRehacer = true;
-            historialDeshacer.clear();
-            historialRehacer.clear();
+            AccionHistorial accion = AccionHistorial.limpiar(capturarEstado(lienzo));
             lienzo.Limpiar();
+            registrarAccion(accion);
         });
 
-        // Deshacer unificado
-        btnDeshacer.addActionListener(e -> {
-            if (figurasAntesDeBorrar != null) {
-                lienzo.restaurarFiguras(figurasAntesDeBorrar);
-                lienzo.setImagenFondoDirecto(imagenAntesDeBorrar);
-                figurasAntesDeBorrar = null;
-                imagenAntesDeBorrar = null;
-                hayUnLimpiadoParaRehacer = true;
-            } else if (!historialDeshacer.isEmpty()) {
-                String ultimaAccion = historialDeshacer.pop();
-                if ("BORRADOR".equals(ultimaAccion)) {
-                    borrador.deshacerMarca();
-                } else {
-                    lienzo.deshacer();
-                }
-                historialRehacer.push(ultimaAccion);
-            }
-            if (borrador != null) {
-                borrador.repintar();
-            }
-        });
-
-        // Rehacer unificado
-        btnRehacer.addActionListener(e -> {
-            if (hayUnLimpiadoParaRehacer || imagenParaRehacer != null) {
-                figurasAntesDeBorrar = lienzo.obtenerCopiaFiguras();
-                imagenAntesDeBorrar = lienzo.getImagenFondo();
-                lienzo.Limpiar();
-
-                if (imagenParaRehacer != null) {
-                    lienzo.setImagenFondoDirecto(imagenParaRehacer);
-                    imagenParaRehacer = null;
-                }
-                hayUnLimpiadoParaRehacer = false;
-            } else if (!historialRehacer.isEmpty()) {
-                String accionARehacer = historialRehacer.pop();
-                if ("BORRADOR".equals(accionARehacer)) {
-                    borrador.rehacerMarca();
-                } else {
-                    lienzo.rehacer();
-                }
-                historialDeshacer.push(accionARehacer);
-            }
-            if (borrador != null) {
-                borrador.repintar();
-            }
-        });
+        btnDeshacer.addActionListener(e -> deshacer());
+        btnRehacer.addActionListener(e -> rehacer());
 
         // Grosor
         sliderGrosor.addChangeListener(e -> {
@@ -250,21 +201,126 @@ public class PanelHerramientas extends JPanel {
         borrador.vincularBoton(btnBorrador);
         borrador.vincularLimpiar(btnLimpiar);
         borrador.setGrosor(sliderGrosor.getValue());
-        borrador.setAlBorrar(() -> {
-            historialDeshacer.push("BORRADOR");
-            historialRehacer.clear();
-            figurasAntesDeBorrar = null;
-            imagenAntesDeBorrar = null;
-            hayUnLimpiadoParaRehacer = false;
-        });
+        borrador.setAlBorrar(() ->
+                registrarAccion(AccionHistorial.borrador(borrador.getUltimaMarca())));
         sliderGrosor.addChangeListener(e
                 -> borrador.setGrosor(sliderGrosor.getValue()));
 
         btnBorrador.addItemListener(e -> {
             if (btnBorrador.isSelected()) {
+                lienzo.setCursorHerramienta(Cursor.getDefaultCursor());
                 lienzo.setCursor(Cursor.getDefaultCursor());
             }
         });
+    }
+
+    private void registrarAccion(AccionHistorial accion) {
+        historialDeshacer.push(accion);
+        historialRehacer.clear();
+    }
+
+    private EstadoLienzo capturarEstado(PanelDeDibujo lienzo) {
+        Dimension tam = contenedorConectado != null
+                ? contenedorConectado.getTamanoLienzo()
+                : lienzo.getPreferredSize();
+        ArrayList<Object> marcas = borrador != null
+                ? borrador.obtenerCopiaMarcas()
+                : new ArrayList<>();
+        return new EstadoLienzo(
+                lienzo.obtenerCopiaFiguras(),
+                lienzo.getImagenFondo(),
+                tam.width,
+                tam.height,
+                marcas,
+                lienzo.obtenerCopiaRecortes()
+        );
+    }
+
+    private void restaurarEstado(EstadoLienzo estado) {
+        if (estado == null || lienzoConectado == null) {
+            return;
+        }
+        if (contenedorConectado != null) {
+            // Sin recortar: restauramos los recortes guardados después
+            contenedorConectado.setTamanoLienzo(estado.ancho, estado.alto, false);
+        }
+        lienzoConectado.restaurarFiguras(estado.figuras);
+        lienzoConectado.setImagenFondoDirecto(estado.imagenFondo);
+        lienzoConectado.restaurarRecortes(estado.recortes);
+        if (borrador != null) {
+            borrador.restaurarMarcas(estado.marcas);
+        }
+    }
+
+    private void aplicarAbrir(AccionHistorial accion) {
+        if (lienzoConectado == null || accion.imagenNueva == null) {
+            return;
+        }
+        if (contenedorConectado != null) {
+            contenedorConectado.setTamanoLienzo(accion.anchoNuevo, accion.altoNuevo);
+        }
+        lienzoConectado.Limpiar();
+        lienzoConectado.cargarImagen(accion.imagenNueva);
+        if (borrador != null) {
+            borrador.limpiar();
+            borrador.repintar();
+        }
+    }
+
+    private void deshacer() {
+        if (historialDeshacer.isEmpty() || lienzoConectado == null) {
+            return;
+        }
+        AccionHistorial accion = historialDeshacer.pop();
+        switch (accion.tipo) {
+            case FIGURA ->
+                lienzoConectado.quitarFigura(accion.figura);
+            case BORRADOR -> {
+                if (borrador != null) {
+                    borrador.quitarMarca(accion.marca);
+                }
+            }
+            case LIMPIAR, ABRIR, REDIMENSIONAR ->
+                restaurarEstado(accion.estadoAnterior);
+            default -> {
+            }
+        }
+        historialRehacer.push(accion);
+        if (borrador != null) {
+            borrador.repintar();
+        }
+    }
+
+    private void rehacer() {
+        if (historialRehacer.isEmpty() || lienzoConectado == null) {
+            return;
+        }
+        AccionHistorial accion = historialRehacer.pop();
+        switch (accion.tipo) {
+            case FIGURA ->
+                lienzoConectado.agregarFiguraExistente(accion.figura);
+            case BORRADOR -> {
+                if (borrador != null) {
+                    borrador.restaurarMarca(accion.marca);
+                }
+            }
+            case LIMPIAR -> {
+                lienzoConectado.Limpiar();
+                if (borrador != null) {
+                    borrador.limpiar();
+                }
+            }
+            case ABRIR ->
+                aplicarAbrir(accion);
+            case REDIMENSIONAR ->
+                restaurarEstado(accion.estadoPosterior);
+            default -> {
+            }
+        }
+        historialDeshacer.push(accion);
+        if (borrador != null) {
+            borrador.repintar();
+        }
     }
 
     public void actualizarCapaBorrador() {
@@ -363,6 +419,10 @@ public class PanelHerramientas extends JPanel {
     public void instalarMenuArchivo(JMenu menu, JMenuItem itemNuevo, JMenuItem itemSalir,
             PanelDeDibujo lienzo, ContenedorLienzo contenedor, Component ventana) {
 
+        this.lienzoConectado = lienzo;
+        this.contenedorConectado = contenedor;
+        instalarHistorialRedimension(contenedor, lienzo);
+
         ServicioGuardarImagen servicioGuardar = new ServicioGuardarImagen();
         ServicioAbrirImagen servicioAbrir = new ServicioAbrirImagen();
 
@@ -371,18 +431,14 @@ public class PanelHerramientas extends JPanel {
         itemAbrir.addActionListener(e -> {
             BufferedImage img = servicioAbrir.abrir(ventana);
             if (img != null) {
-                figurasAntesDeBorrar = lienzo.obtenerCopiaFiguras();
-                imagenAntesDeBorrar = lienzo.getImagenFondo();
-                imagenParaRehacer = img;
-                hayUnLimpiadoParaRehacer = true;
-                historialDeshacer.clear();
-                historialRehacer.clear();
-
-                contenedor.setTamanoLienzo(img.getWidth(), img.getHeight());
-                lienzo.cargarImagen(img);
-                if (borrador != null) {
-                    borrador.limpiar();
-                }
+                AccionHistorial accion = AccionHistorial.abrir(
+                        capturarEstado(lienzo),
+                        img,
+                        img.getWidth(),
+                        img.getHeight()
+                );
+                aplicarAbrir(accion);
+                registrarAccion(accion);
             }
         });
 
@@ -397,6 +453,93 @@ public class PanelHerramientas extends JPanel {
         menu.add(itemGuardar);
         menu.addSeparator();
         menu.add(itemSalir);
+    }
+
+    private void instalarHistorialRedimension(ContenedorLienzo contenedor, PanelDeDibujo lienzo) {
+        contenedor.setAlIniciarRedimensionUsuario(tam ->
+                estadoAntesRedimension = capturarEstado(lienzo));
+        contenedor.setAlTerminarRedimensionUsuario((antes, despues) -> {
+            if (estadoAntesRedimension == null) {
+                return;
+            }
+            if (antes.width != despues.width || antes.height != despues.height) {
+                // Guardamos antes y después (con recortes) para deshacer/rehacer exactos
+                EstadoLienzo estadoDespues = capturarEstado(lienzo);
+                registrarAccion(AccionHistorial.redimensionar(
+                        estadoAntesRedimension, estadoDespues));
+            }
+            estadoAntesRedimension = null;
+        });
+    }
+
+    private static final class EstadoLienzo {
+        final ArrayList<Figura> figuras;
+        final BufferedImage imagenFondo;
+        final int ancho;
+        final int alto;
+        final ArrayList<Object> marcas;
+        final Map<Figura, Area> recortes;
+
+        EstadoLienzo(ArrayList<Figura> figuras, BufferedImage imagenFondo,
+                int ancho, int alto, ArrayList<Object> marcas,
+                Map<Figura, Area> recortes) {
+            this.figuras = figuras;
+            this.imagenFondo = imagenFondo;
+            this.ancho = ancho;
+            this.alto = alto;
+            this.marcas = marcas;
+            this.recortes = recortes;
+        }
+    }
+
+    private static final class AccionHistorial {
+        enum Tipo {
+            FIGURA, BORRADOR, LIMPIAR, ABRIR, REDIMENSIONAR
+        }
+
+        final Tipo tipo;
+        final EstadoLienzo estadoAnterior;
+        final EstadoLienzo estadoPosterior;
+        final BufferedImage imagenNueva;
+        final int anchoNuevo;
+        final int altoNuevo;
+        final Figura figura;
+        final Object marca;
+
+        private AccionHistorial(Tipo tipo, EstadoLienzo estadoAnterior,
+                EstadoLienzo estadoPosterior, BufferedImage imagenNueva,
+                int anchoNuevo, int altoNuevo, Figura figura, Object marca) {
+            this.tipo = tipo;
+            this.estadoAnterior = estadoAnterior;
+            this.estadoPosterior = estadoPosterior;
+            this.imagenNueva = imagenNueva;
+            this.anchoNuevo = anchoNuevo;
+            this.altoNuevo = altoNuevo;
+            this.figura = figura;
+            this.marca = marca;
+        }
+
+        static AccionHistorial figura(Figura figura) {
+            return new AccionHistorial(Tipo.FIGURA, null, null, null, 0, 0, figura, null);
+        }
+
+        static AccionHistorial borrador(Object marca) {
+            return new AccionHistorial(Tipo.BORRADOR, null, null, null, 0, 0, null, marca);
+        }
+
+        static AccionHistorial limpiar(EstadoLienzo anterior) {
+            return new AccionHistorial(Tipo.LIMPIAR, anterior, null, null, 0, 0, null, null);
+        }
+
+        static AccionHistorial abrir(EstadoLienzo anterior, BufferedImage imagen,
+                int ancho, int alto) {
+            return new AccionHistorial(Tipo.ABRIR, anterior, null, imagen, ancho, alto, null, null);
+        }
+
+        static AccionHistorial redimensionar(EstadoLienzo anterior, EstadoLienzo posterior) {
+            return new AccionHistorial(Tipo.REDIMENSIONAR, anterior, posterior, null,
+                    posterior.ancho, posterior.alto, null, null);
+        }
     }
 
     private abstract static class IconoBase implements Icon {

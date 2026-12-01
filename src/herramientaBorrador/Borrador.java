@@ -145,6 +145,45 @@ public class Borrador {
         return false;
     }
 
+    public Object getUltimaMarca() {
+        if (marcas.isEmpty()) {
+            return null;
+        }
+        return marcas.get(marcas.size() - 1);
+    }
+
+    public boolean quitarMarca(Object marca) {
+        if (marca instanceof Marca m && marcas.remove(m)) {
+            capa.repaint();
+            return true;
+        }
+        return false;
+    }
+
+    public void restaurarMarca(Object marca) {
+        if (marca instanceof Marca m && !marcas.contains(m)) {
+            marcas.add(m);
+            capa.repaint();
+        }
+    }
+
+    public ArrayList<Object> obtenerCopiaMarcas() {
+        return new ArrayList<>(marcas);
+    }
+
+    public void restaurarMarcas(ArrayList<Object> marcasGuardadas) {
+        marcas.clear();
+        marcasRehacer.clear();
+        if (marcasGuardadas != null) {
+            for (Object marca : marcasGuardadas) {
+                if (marca instanceof Marca m) {
+                    marcas.add(m);
+                }
+            }
+        }
+        capa.repaint();
+    }
+
     @SuppressWarnings("unchecked")
     List<Figura> obtenerFiguras() {
         try {

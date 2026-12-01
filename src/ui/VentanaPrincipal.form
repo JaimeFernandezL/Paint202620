@@ -56,6 +56,9 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="Edici&#xf3;n"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jMenu2ActionPerformed"/>
+          </Events>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="btnDeshacer1">
               <Properties>
@@ -879,8 +882,10 @@
                       <Color blue="0" green="0" red="0" type="rgb"/>
                     </Property>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
-                      <Border info="org.netbeans.modules.form.compat2.border.SoftBevelBorderInfo">
-                        <BevelBorder/>
+                      <Border info="org.netbeans.modules.form.editors2.BorderEditor">
+                        <Border info="org.netbeans.modules.form.compat2.border.SoftBevelBorderInfo">
+                          <BevelBorder/>
+                        </Border>
                       </Border>
                     </Property>
                     <Property name="toolTipText" type="java.lang.String" value="Color Anterior"/>
