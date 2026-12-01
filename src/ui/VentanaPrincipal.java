@@ -702,7 +702,6 @@ public class VentanaPrincipal extends JFrame {
         panelColorActual1.setPreferredSize(new java.awt.Dimension(35, 35));
 
         panelColorAnterior1.setBackground(new java.awt.Color(0, 0, 0));
-        panelColorAnterior1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
         panelColorAnterior1.setToolTipText("Color Anterior");
         panelColorAnterior1.setPreferredSize(new java.awt.Dimension(35, 35));
 
