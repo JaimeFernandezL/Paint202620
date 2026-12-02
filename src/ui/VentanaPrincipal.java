@@ -11,6 +11,7 @@ import javax.swing.JToggleButton;
 
 public class VentanaPrincipal extends JFrame {
 
+    private boolean hayDibujo = false;
     //Atributos y metodos para conectar toda la interfaz con BarraEstado
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPrincipal.class.getName());
     private final PanelDeDibujo panelDeDibujo = new PanelDeDibujo();
@@ -53,6 +54,16 @@ public class VentanaPrincipal extends JFrame {
 
     public VentanaPrincipal() {
         initComponents();
+
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        // Detectar cuando se dibuja en el lienzo
+        panelDeDibujo.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent e) {
+                hayDibujo = true;
+            }
+        });
 
         setIconImage(new javax.swing.ImageIcon(
                 getClass().getResource("/imagenes/logo.png")
@@ -379,7 +390,7 @@ public class VentanaPrincipal extends JFrame {
         PanelCinta.setLayout(new java.awt.BorderLayout());
 
         zonaHerramientas.setBackground(new java.awt.Color(255, 255, 255));
-        zonaHerramientas.setPreferredSize(new java.awt.Dimension(250, 100));
+        zonaHerramientas.setPreferredSize(new java.awt.Dimension(200, 100));
 
         btnBorra.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/Borrador32.jpeg"))); // NOI18N
         btnBorra.setToolTipText("Borrador");
@@ -399,9 +410,9 @@ public class VentanaPrincipal extends JFrame {
         zonaHerramientasLayout.setHorizontalGroup(
             zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(zonaHerramientasLayout.createSequentialGroup()
-                .addGap(47, 47, 47)
+                .addGap(25, 25, 25)
                 .addComponent(btnLapiz, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 55, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 27, Short.MAX_VALUE)
                 .addComponent(btnBorra, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(38, 38, 38)
                 .addComponent(jSeparador1, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -410,12 +421,12 @@ public class VentanaPrincipal extends JFrame {
         zonaHerramientasLayout.setVerticalGroup(
             zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jSeparador1)
-            .addGroup(zonaHerramientasLayout.createSequentialGroup()
-                .addGap(33, 33, 33)
-                .addGroup(zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(btnLapiz, javax.swing.GroupLayout.DEFAULT_SIZE, 46, Short.MAX_VALUE)
-                    .addComponent(btnBorra, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(51, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, zonaHerramientasLayout.createSequentialGroup()
+                .addContainerGap(41, Short.MAX_VALUE)
+                .addGroup(zonaHerramientasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(btnLapiz, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBorra, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(39, 39, 39))
         );
 
         PanelCinta.add(zonaHerramientas, java.awt.BorderLayout.WEST);
@@ -460,12 +471,10 @@ public class VentanaPrincipal extends JFrame {
                 .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
                         .addComponent(btnEnviarAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 28, Short.MAX_VALUE))
-                    .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
-                        .addComponent(jCheckBox1)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jCheckBox1))
+                .addGap(12, 12, 12)
                 .addComponent(jSeparador4, javax.swing.GroupLayout.PREFERRED_SIZE, 4, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -474,11 +483,11 @@ public class VentanaPrincipal extends JFrame {
             .addGroup(zonaEstadoFigurasLayout.createSequentialGroup()
                 .addGap(11, 11, 11)
                 .addComponent(jCheckBox1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(btnEnviarAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnTraerAdelante, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addContainerGap(52, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 30, Short.MAX_VALUE)
+                .addGroup(zonaEstadoFigurasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnEnviarAtras, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTraerAdelante, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(28, 28, 28))
             .addComponent(jSeparador4, javax.swing.GroupLayout.Alignment.TRAILING)
             .addComponent(jSeparador3)
         );
@@ -797,7 +806,32 @@ public class VentanaPrincipal extends JFrame {
     }//GEN-LAST:event_jMenuItem1ActionPerformed
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
-        // TODO add your handling code here:
+
+// TODO add your handling code here:
+        if (!hayDibujo) {
+            dispose();
+            return;
+        }
+
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                "¿Deseas guardar antes de cerrar?",
+                "Cerrar Paint",
+                JOptionPane.YES_NO_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+
+            new ServicioGuardarImagen().guardarImagen(panelDeDibujo, this);
+            dispose();
+
+        } else if (respuesta == JOptionPane.NO_OPTION) {
+
+            dispose();
+
+        }
+        // Si elige CANCELAR o cierra el cuadro, no se hace nada.
     }//GEN-LAST:event_formWindowClosing
 
 
